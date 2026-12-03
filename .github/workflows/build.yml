@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '_tools/**'
+      - '.github/workflows/build.yml'
 permissions:
   contents: write
 jobs:
@@ -12,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Generate brand sites
-        run: python3 _tools/build.py .
+        run: python3 _tools/1-build.py .
       - name: Commit generated pages
         run: |
           git config user.name "github-actions[bot]"
