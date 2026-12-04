@@ -4,6 +4,7 @@ import os, sys, json, html
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import water_coolers
+import areas
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 BASE = "https://servicetc.github.io"
@@ -351,7 +352,7 @@ def hub(a):
     body = (f'<div class="sum"><b>باختصار:</b> {esc(txt)}</div>'
             + box(f"ماركات {ar} التي نصلحها", cards([(f"صيانة {ar} {BMAP[x][1]}", BMAP[x][2], f"{BASE}/{slug}/{x}.html") for x in brands]))
             + box(f"أشهر أعطال {ar}", cards([(t, d, None) for t, d in faults]))
-            + box(f"مناطق الخدمة", '<div class="chips">' + "".join(f"<span>{esc(g[1])}</span>" for g in GOVS) + "</div>")
+            + box(f"مناطق الخدمة", (chips([(g[1], f"{BASE}/{slug}/cities/{g[0]}.html") for g in (list(GOVS) + areas.EXTRA)]) if slug in ("fridges", "washing-machines", "ac") else '<div class="chips">' + "".join(f"<span>{esc(g[1])}</span>" for g in GOVS) + "</div>"))
             + steps_box()
             + box("أجهزة أخرى", chips([(f"صيانة {o[1]}", f"{BASE}/{o[0]}/") for o in APPS if o[0] != slug])))
     items = [(f"هل تصلحون {ar} لجميع الماركات؟", f"نصلح {ar} لمعظم الماركات المتداولة في مصر. اتصل على {PHONE} واذكر الماركة."),
@@ -421,6 +422,8 @@ def main():
             emit(app_brand(a, b))
             for gi in (range(len(GOVS)) if a[0] not in NOGOV else []):
                 emit(app_brand_gov(a, b, gi))
+    for t in areas.pages(globals()):
+        emit(t)
     for t in water_coolers.pages():
         emit(t)
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
