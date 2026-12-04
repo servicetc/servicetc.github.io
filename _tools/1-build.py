@@ -125,6 +125,37 @@ APPS = [
    ("المحابس", "صعوبة في الدوران أو تسريب حول المحبس."),
    ("أنظمة الأمان", "الفرن أو الشعلة تنطفئ بعد الإشعال بسبب حساس اللهب.")]),
 ]
+
+AC = S("carrier gree york midea sharp lg samsung toshiba fresh unionair tornado hisense koldair kelvinator whitewhale universal hitachi zanussi")
+OV = S("bosch siemens ariston zanussi beko aeg smeg teka franke bompani simfer glemgas technogas lofra whirlpool fresh unionair kiriazi whitepoint ideal goldi electrostar")
+MW = S("lg samsung sharp toshiba midea bosch siemens beko fresh unionair kiriazi tornado zanussi hitachi whirlpool aeg smeg teka hisense ariston electrostar whitepoint magicchef general-electric")
+NOGOV = {"ac", "ovens", "microwaves"}
+APPS += [
+ ("ac", "تكييفات", "التكييف", "❄️", AC,
+  "فحص وصيانة وإصلاح التكييفات داخل المنزل، مع تحديد العطل قبل أي تغيير.",
+  [("التكييف لا يبرد", "الهواء يخرج دافئاً أو ضعيفاً بسبب نقص الفريون أو الكمبروسر أو الفلاتر."),
+   ("تسريب مياه من الوحدة الداخلية", "نقط مياه من التكييف بسبب انسداد مجرى التصريف أو اتساخ الوحدة."),
+   ("شحن الفريون", "ضعف التبريد التدريجي مع احتمال وجود تسريب في الدائرة."),
+   ("صوت عالٍ أو اهتزاز", "ضوضاء من المروحة أو الكمبروسر أو الوحدة الخارجية."),
+   ("التكييف لا يعمل", "عدم التشغيل بسبب البوردة أو الريموت أو مشكلة كهربائية."),
+   ("التنظيف والصيانة الدورية", "تنظيف الفلاتر والوحدتين لتحسين التبريد وتقليل الأعطال.")]),
+ ("ovens", "أفران", "الفرن", "♨️", OV,
+  "فحص وإصلاح الأفران الغاز والكهرباء والمدمجة داخل المنزل بعد تحديد العطل.",
+  [("الفرن لا يسخن", "عطل في السخان أو الترموستات أو صمام الغاز."),
+   ("الحرارة غير منتظمة", "تسخين زائد أو ناقص بسبب الحساس أو الترموستات."),
+   ("الإشعال", "الولاعة أو البوجيه لا يعمل أو يتأخر في الإشعال."),
+   ("الباب والجوان", "فقد الحرارة من الباب بسبب الجوان أو المفصلات."),
+   ("المروحة", "مروحة الفرن لا تدور أو تصدر صوتاً."),
+   ("لوحة التحكم والمؤقت", "الأزرار أو الشاشة أو المؤقت لا يستجيب.")]),
+ ("microwaves", "ميكروويف", "الميكروويف", "📡", MW,
+  "فحص وإصلاح أجهزة الميكروويف داخل المنزل بعد تحديد العطل.",
+  [("الميكروويف لا يسخن", "الجهاز يعمل ولا يسخن الطعام بسبب المجنيترون أو المكثف أو الدايود."),
+   ("الطبق لا يدور", "عطل في موتور الطبق أو القاعدة."),
+   ("الباب لا يغلق", "عطل في مفصلات الباب أو مفاتيح الأمان."),
+   ("شرارة داخل الجهاز", "شرارة داخل الميكروويف بسبب اتساخ أو تلف الغطاء الداخلي."),
+   ("لوحة التحكم", "الأزرار أو الشاشة لا تستجيب."),
+   ("الجهاز لا يعمل", "عطل في الفيوز أو البوردة.")]),
+]
 HUBC = ("#0d4f8b", "#082f55")
 
 CSS2 = """
@@ -299,7 +330,7 @@ def brand_gov(b, gi):
     desc = f"صيانة أجهزة {ar} في {gn}: ثلاجات وغسالات وبوتاجازات وتكييفات. نخدم {'، '.join(areas[:4])}. اتصل {PHONE}."
     apps = brand_apps(b)
     items, fq = faq(br, gn)
-    app_cards = [(f"صيانة {a[1]} {ar} في {gn}", a[5], f"{BASE}/{a[0]}/{b}/{gs}.html") for a in apps] + [(f"{t}", d, None) for _, t, d in OTHER_APPS]
+    app_cards = [(f"صيانة {a[1]} {ar} في {gn}", a[5], (f"{BASE}/{a[0]}/{b}/{gs}.html" if a[0] not in NOGOV else f"{BASE}/{a[0]}/{b}.html")) for a in apps] + [(f"{t}", d, None) for _, t, d in OTHER_APPS]
     near = [GOVS[(gi + k) % len(GOVS)] for k in range(1, 9)]
     body = (f'<div class="sum"><b>باختصار:</b> نوفر فنياً لفحص وإصلاح أجهزة {ar} في {gn} ومناطقها، اتصل واذكر منطقتك والعطل.</div>'
             + box(f"مناطق الخدمة في {gn}", '<div class="chips">' + "".join(f"<span>{esc(a)}</span>" for a in areas) + f'<span>وباقي مناطق {esc(gn)}</span></div>')
@@ -312,15 +343,18 @@ def brand_gov(b, gi):
 def hub(a):
     slug, ar, one, icon, brands, txt, faults = a
     url = f"{BASE}/{slug}/"
-    title = f"صيانة {ar} لجميع الماركات في مصر"
-    desc = f"صيانة {ar} في كل المحافظات: اختر الماركة ثم المحافظة. اتصل {PHONE}."
-    body = (f'<div class="sum"><b>باختصار:</b> {esc(txt)} اختر ماركة {one} للانتقال إلى صفحات المحافظات.</div>'
+    title = f"صيانة {ar} عموماً"
+    desc = f"صيانة {ar} لجميع الماركات في كل محافظات مصر. اختر الماركة أو اتصل {PHONE}."
+    body = (f'<div class="sum"><b>باختصار:</b> {esc(txt)}</div>'
+            + box(f"ماركات {ar} التي نصلحها", cards([(f"صيانة {ar} {BMAP[x][1]}", BMAP[x][2], f"{BASE}/{slug}/{x}.html") for x in brands]))
             + box(f"أشهر أعطال {ar}", cards([(t, d, None) for t, d in faults]))
-            + box(f"ماركات {ar}", cards([(f"صيانة {ar} {BMAP[x][1]}", BMAP[x][2], f"{BASE}/{slug}/{x}.html") for x in brands]))
-            + box("المحافظات", "<p>اختر الماركة أولاً ثم محافظتك من صفحتها.</p>")
+            + box(f"مناطق الخدمة", '<div class="chips">' + "".join(f"<span>{esc(g[1])}</span>" for g in GOVS) + "</div>")
+            + steps_box()
             + box("أجهزة أخرى", chips([(f"صيانة {o[1]}", f"{BASE}/{o[0]}/") for o in APPS if o[0] != slug])))
-    items = [(f"هل تصلحون {ar} لجميع الماركات؟", f"نصلح {ar} لمعظم الماركات المتداولة في مصر. اتصل على {PHONE} واذكر الماركة.")]
-    return f"{slug}/index.html", url, page(title, desc, url, HUBC, nav_for(), f"صيانة {ar} في مصر", title, txt, icon, f"صيانة {ar}", body, ld(None, title, url, "مصر", items), others_foot())
+    items = [(f"هل تصلحون {ar} لجميع الماركات؟", f"نصلح {ar} لمعظم الماركات المتداولة في مصر. اتصل على {PHONE} واذكر الماركة."),
+             ("كيف أحجز زيارة الفني؟", f"اتصل على {PHONE} واذكر نوع الجهاز والماركة والعطل ومنطقتك.")]
+    body += box("أسئلة شائعة", "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a_)}</p></details>" for q, a_ in items))
+    return f"{slug}/index.html", url, page(title, desc, url, HUBC, nav_for(), f"صيانة {ar} في كل مصر", title, txt, icon, f"صيانة {ar}", body, ld(None, title, url, "مصر", items), others_foot())
 
 def app_brand(a, b):
     slug, ar, one, icon, brands, txt, faults = a
@@ -333,7 +367,7 @@ def app_brand(a, b):
     near = [sib[(j + k) % len(sib)] for k in range(min(8, len(sib)))]
     body = (f'<div class="sum"><b>باختصار:</b> {esc(txt)} متخصصون في {one} {bn} في 27 محافظة.</div>'
             + box(f"أشهر أعطال {ar} {bn}", cards([(t, d, None) for t, d in faults]))
-            + box(f"اختر محافظتك", chips([(g[1], f"{BASE}/{slug}/{b}/{g[0]}.html") for g in GOVS]))
+            + box(f"اختر محافظتك", chips([(g[1], (f"{BASE}/{slug}/{b}/{g[0]}.html" if slug not in NOGOV else f"{BASE}/{b}/{g[0]}.html")) for g in GOVS]))
             + fq
             + box(f"ماركات أخرى من {ar}", chips([(BMAP[x][1], f"{BASE}/{slug}/{x}.html") for x in near]))
             + box("روابط", f'<div class="chips"><a href="{BASE}/{slug}/">كل ماركات {ar}</a><a href="{BASE}/{b}/">كل خدمات صيانة {bn}</a></div>'))
@@ -382,7 +416,7 @@ def main():
         emit(hub(a))
         for b in a[4]:
             emit(app_brand(a, b))
-            for gi in range(len(GOVS)):
+            for gi in (range(len(GOVS)) if a[0] not in NOGOV else []):
                 emit(app_brand_gov(a, b, gi))
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
     write("sitemap.xml", sm)
