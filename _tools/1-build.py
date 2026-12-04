@@ -2,6 +2,9 @@
 # Static site generator: one site per brand, one page per governorate.
 import os, sys, json, html
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import water_coolers
+
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 BASE = "https://servicetc.github.io"
 PHONE = "01105078925"
@@ -418,6 +421,8 @@ def main():
             emit(app_brand(a, b))
             for gi in (range(len(GOVS)) if a[0] not in NOGOV else []):
                 emit(app_brand_gov(a, b, gi))
+    for t in water_coolers.pages():
+        emit(t)
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
     write("sitemap.xml", sm)
     print(n, "pages,", len(urls), "urls")
