@@ -4,9 +4,7 @@ import os, sys, json, html
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 BASE = "https://servicetc.github.io"
-CENTER = "المركز الياباني لصيانة الأجهزة المنزلية"
 PHONE = "01105078925"
-PHONE_INTL = "201105078925"
 
 BRANDS = [
     ("toshiba", "توشيبا", "Toshiba", "#d0021b", "#7a0010"),
@@ -91,83 +89,106 @@ GOVS = [
     ("matrouh", "مطروح", ["مرسى مطروح", "الحمام", "العلمين", "الضبعة", "سيدي براني", "سيوة"]),
 ]
 
-APPLIANCES = [
-    ("🧊", "ثلاجات وديب فريزر", "إصلاح عدم التبريد، تسريب الغاز، أعطال الكمبروسر والترموستات وتكوّن الثلج."),
-    ("🧺", "غسالات أوتوماتيك", "أعطال السحب والعصر والموتور والبوردة وتسريب المياه ورسائل الخطأ."),
-    ("❄️", "تكييفات", "شحن فريون، تنظيف وصيانة دورية، إصلاح الكمبروسر والمروحة وأعطال البوردة."),
-    ("🍽️", "غسالات أطباق", "حل مشاكل التصريف والتسخين والرش وعدم بدء الدورة."),
-    ("🔥", "بوتاجازات وأفران", "صيانة الشعلات والمحابس والإشعال والفرن والترموستات وأنظمة الأمان."),
-    ("🌀", "نشافات ملابس", "إصلاح التسخين والدوران وفلتر الهواء وأعطال الحساسات."),
-    ("🍲", "ميكروويف وأجهزة مطبخ", "إصلاح الميكروويف والشفاطات وصانعات الثلج وأجهزة المطبخ."),
-    ("🚿", "سخانات", "تغيير السخان وصيانة الريزستانس والترموستات ومنع التسريب."),
-]
 
-STEPS = [
-    ("١", "اتصل أو راسلنا", "كلمنا على الرقم أو واتساب واشرح العطل واسم الجهاز وموديله."),
-    ("٢", "تحديد الموعد", "نحدد معك موعد زيارة الفني في منطقتك."),
-    ("٣", "الفحص والإصلاح", "الفني يفحص الجهاز ويعرّفك بالعطل والتكلفة قبل بدء الإصلاح."),
-]
+def S(s): return s.split()
+BMAP = {b[0]: b for b in BRANDS}
+GMAP = {g[0]: g for g in GOVS}
 
-CSS = """
-:root{--c:%(c)s;--d:%(d)s;--bg:#f6f7fb;--tx:#1b1f2a;--mu:#5b6275}
+FR = S("toshiba kiriazi fresh unionair alaska electrostar whitepoint beko lg samsung bosch hitachi siemens ariston ideal zanussi hoover midea sharp westinghouse goldi aeg kelvinator whirlpool whitewhale hisense general-electric universal tornado smeg")
+WM = S("toshiba kiriazi fresh unionair alaska electrostar whitepoint beko lg samsung bosch hitachi siemens ariston ideal zanussi hoover midea sharp westinghouse aeg whirlpool whitewhale hisense general-electric universal tornado smeg")
+CK = S("kiriazi fresh unionair alaska whitepoint beko bosch siemens smeg ariston ideal zanussi midea goldi aeg whirlpool whitewhale universal tornado power grand bergen koldair simfer glemgas alba franke bompani technogas magicchef mrchef icook lofra teka general-electric westinghouse")
+
+# slug, hub name, singular, icon, brands, hero text, faults [(title, text)]
+APPS = [
+ ("fridges", "ثلاجات", "الثلاجة", "🧊", FR,
+  "فحص وإصلاح الثلاجات داخل المنزل، مع تحديد سبب العطل قبل تغيير أي قطعة.",
+  [("الثلاجة لا تبرد", "الثلاجة تعمل لكن التبريد ضعيف أو معدوم. السبب قد يكون في الكمبروسر أو الترموستات أو الغاز."),
+   ("تكوّن ثلج زائد", "تراكم الثلج في الفريزر أو خلف الرفوف بسبب أعطال التهوية أو سخان إذابة الثلج."),
+   ("تسريب مياه", "مياه تحت الثلاجة أو داخلها بسبب انسداد مجرى التصريف أو الجوان."),
+   ("صوت عالٍ", "طنين أو اهتزاز عند عمل الكمبروسر أو المروحة."),
+   ("الكمبروسر لا يعمل", "الثلاجة صامتة تماماً أو تفصل وتعمل بشكل متكرر."),
+   ("تسريب الغاز", "ضعف التبريد التدريجي مع احتمال وجود تسريب في الدائرة.")]),
+ ("washing-machines", "غسالات", "الغسالة", "🧺", WM,
+  "فحص وإصلاح الغسالات الأوتوماتيك داخل المنزل، مع تحديد العطل بدقة قبل الإصلاح.",
+  [("الغسالة لا تعصر", "الغسيل يبقى مبللاً بسبب الموتور أو الحزام أو البوردة."),
+   ("الغسالة لا تصرف المياه", "المياه تبقى في الحوض بسبب طلمبة التصريف أو الفلتر."),
+   ("تسريب مياه", "مياه خارج الغسالة من الباب أو الخراطيم أو الحوض."),
+   ("لا تسحب المياه", "الغسالة لا تملأ بسبب الصمام أو الخراطيم أو الحساس."),
+   ("اهتزاز وصوت عالٍ", "حركة قوية أثناء العصر بسبب الرولمان أو الصدمات."),
+   ("رسائل خطأ على الشاشة", "ظهور كود خطأ وتوقف البرنامج بسبب الحساسات أو البوردة.")]),
+ ("cookers", "بوتاجازات", "البوتاجاز", "🔥", CK,
+  "فحص وإصلاح البوتاجازات والأفران داخل المنزل بأمان وبعد تحديد العطل.",
+  [("الشعلة لا تشتعل", "الولاعة أو البوجيه أو المحبس لا يعمل كما ينبغي."),
+   ("لهب ضعيف أو غير منتظم", "انسداد في الشعلات أو مشكلة في وصلة الغاز."),
+   ("الفرن لا يسخن", "عطل في السخان أو الترموستات أو صمام الغاز."),
+   ("الإشعال الكهربائي", "عدم خروج شرارة أو استمرارها."),
+   ("المحابس", "صعوبة في الدوران أو تسريب حول المحبس."),
+   ("أنظمة الأمان", "الفرن أو الشعلة تنطفئ بعد الإشعال بسبب حساس اللهب.")]),
+]
+HUBC = ("#0d4f8b", "#082f55")
+
+CSS2 = """
+:root{--c:%(c)s;--d:%(d)s;--bg:#f3f5fa;--tx:#1b1f2a;--mu:#586075}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.8;padding-bottom:70px}
+body{font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.9;padding-bottom:64px}
 a{color:inherit;text-decoration:none}
-.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
-header{background:#fff;border-bottom:1px solid #e6e8f0;position:sticky;top:0;z-index:20}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
-.logo{font-weight:800;font-size:1.05rem;color:var(--d)}
-.logo small{display:block;font-weight:600;color:var(--mu);font-size:.72rem}
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--c);color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;border:0;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.15)}
-.btn.alt{background:#fff;color:var(--d);box-shadow:none;border:2px solid #fff}
-.btn.wa{background:#1fa855}
-.hero{background:linear-gradient(135deg,var(--d),var(--c));color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;inset:auto -80px -120px auto;width:340px;height:340px;border-radius:50%%;background:rgba(255,255,255,.08)}
-.hero h1{font-size:clamp(1.7rem,4.5vw,2.8rem);line-height:1.4;font-weight:800;margin-bottom:12px}
-.hero p{max-width:640px;font-size:1.08rem;opacity:.95;margin-bottom:24px}
-.cta{display:flex;flex-wrap:wrap;gap:12px}
-.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.badges span{background:rgba(255,255,255,.16);padding:6px 14px;border-radius:999px;font-size:.9rem}
-section{padding:46px 0}
-h2{font-size:1.6rem;color:var(--d);margin-bottom:6px;font-weight:800}
-.sub{color:var(--mu);margin-bottom:24px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(20,30,60,.06);border:1px solid #eceef5}
-.card .ic{font-size:1.8rem}
-.card h3{font-size:1.05rem;margin:6px 0 4px;color:var(--d)}
-.card p{color:var(--mu);font-size:.93rem}
-.steps .card{position:relative;padding-top:34px}
-.steps .n{position:absolute;top:-16px;right:18px;width:38px;height:38px;border-radius:50%%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
-.govs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.govs a{background:#fff;border:1px solid #e3e6ef;border-radius:12px;padding:10px 12px;text-align:center;font-weight:600;transition:.15s}
-.govs a:hover,.govs a.cur{background:var(--c);color:#fff;border-color:var(--c)}
-.areas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.areas span{background:#fff;border:1px solid #e3e6ef;border-radius:999px;padding:4px 14px;font-size:.92rem}
-details{background:#fff;border:1px solid #e6e8f0;border-radius:12px;padding:14px 18px;margin-bottom:10px}
-summary{font-weight:700;cursor:pointer;color:var(--d)}
-details p{margin-top:8px;color:var(--mu)}
-.band{background:var(--d);color:#fff;text-align:center;padding:44px 0}
-.band h2{color:#fff}
-.band .cta{justify-content:center;margin-top:16px}
-footer{background:#10131c;color:#b9bfd0;padding:30px 0;font-size:.88rem}
-footer a{color:#fff;text-decoration:underline}
-footer .brands{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 14px}
-.bar{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid #e0e3ec;display:flex;gap:10px;padding:10px 14px;z-index:30}
-.bar a{flex:1;text-align:center;padding:11px;border-radius:12px;font-weight:700;color:#fff;background:var(--c)}
-.bar a.w{background:#1fa855}
-.crumb{font-size:.88rem;opacity:.9;margin-bottom:10px}
-@media(min-width:760px){.bar{display:none}body{padding-bottom:0}}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.top{background:var(--d);border-bottom:3px solid var(--c);position:sticky;top:0;z-index:20}
+.top .in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.top .nm{color:#fff;font-weight:800;font-size:1.2rem}
+.top nav{display:none;gap:18px;color:#fff;font-weight:600;font-size:.95rem}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--c);color:#fff;padding:8px 18px;border-radius:999px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.hero{background:#fff;border-bottom:1px solid #e3e6ef;padding:28px 0}
+.hero .in{display:grid;gap:24px;align-items:center}
+.art{min-height:200px;border-radius:18px;background:linear-gradient(135deg,var(--d),var(--c));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:20px;text-align:center}
+.art .big{font-size:4.6rem;line-height:1.1}
+.art .t{font-weight:800;font-size:1.15rem;margin-top:6px}
+.art .ph{margin-top:10px;background:rgba(255,255,255,.18);border-radius:999px;padding:4px 16px;font-weight:700}
+.tag{display:inline-block;border:1px solid var(--c);color:var(--d);background:#f7f9fd;border-radius:999px;padding:3px 14px;font-weight:700;font-size:.88rem}
+h1{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.5;color:var(--d);font-weight:800;margin:10px 0}
+.lead{color:var(--mu);font-size:1.02rem;margin-bottom:18px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:999px;font-weight:800;background:var(--c);color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.16)}
+.btn.o{background:#fff;color:var(--d);border:2px solid var(--d);box-shadow:none}
+main{padding:22px 0 10px}
+.sum{background:#fff;border-radius:14px;border-inline-start:5px solid var(--d);padding:16px 20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(20,30,60,.05)}
+.sum b{color:var(--c)}
+.box{background:#fff;border-radius:16px;border:1px solid #e6e9f2;padding:22px;margin-bottom:16px;box-shadow:0 2px 10px rgba(20,30,60,.04)}
+.box h2{font-size:1.35rem;color:var(--d);font-weight:800;display:inline-block;border-bottom:3px solid var(--c);padding-bottom:2px;margin-bottom:12px}
+.box p{color:var(--mu)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:10px}
+.card{background:#f8f9fd;border:1px solid #e4e7f1;border-radius:14px;padding:14px 16px;display:block}
+.card h3{font-size:1rem;color:var(--d);margin-bottom:2px}
+.card p{font-size:.9rem;color:var(--mu)}
+a.card:hover,.chips a:hover{border-color:var(--c);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips span,.chips a{background:#f8f9fd;border:1px solid #dfe3ee;border-radius:999px;padding:4px 14px;font-size:.92rem;color:var(--tx)}
+.chips a.cur{background:var(--c);color:#fff;border-color:var(--c)}
+details{background:#f8f9fd;border:1px solid #e4e7f1;border-radius:12px;padding:12px 16px;margin-top:8px}
+summary{font-weight:700;color:var(--d);cursor:pointer}
+details p{margin-top:6px}
+.crumb{font-size:.86rem;color:var(--mu);margin-bottom:8px}
+.crumb a{text-decoration:underline}
+.cl{background:var(--d);color:#fff;border-radius:16px;text-align:center;padding:26px 16px;margin-bottom:16px}
+.cl h2{color:#fff;border:0;margin:0 0 8px}
+.cl .btn{background:#fff;color:var(--d)}
+footer{background:#10131c;color:#b9bfd0;padding:24px 0 30px;font-size:.9rem}
+footer a{color:#fff}
+footer .chips a{background:transparent;border-color:#3a4052;color:#dfe3ee}
+.bar{position:fixed;bottom:0;right:0;left:0;z-index:30;background:var(--c);display:flex}
+.bar a{flex:1;text-align:center;color:#fff;font-weight:800;padding:15px 10px;font-size:1.05rem}
+@media(min-width:800px){.hero .in{grid-template-columns:1fr 1.3fr}.top nav{display:flex}}
+@media(min-width:800px){.bar a{font-size:1rem;padding:11px}}
 """
 
+def esc(s): return html.escape(s, quote=True)
 
-def esc(s):
-    return html.escape(s, quote=True)
+def tel(label=None):
+    return f'<a class="pill" href="tel:{PHONE}">📞 {label or PHONE}</a>'
 
-
-def head(title, desc, url, brand, extra=""):
-    b = brand
-    css = CSS % {"c": b[3], "d": b[4]}
+def page(title, desc, url, colors, nav, tag, h1, lead, icon, icon_t, body, ld="", foot_links=""):
+    css = CSS2 % {"c": colors[0], "d": colors[1]}
+    navh = "".join(f'<a href="{u}">{t}</a>' for t, u in nav)
     return f"""<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -176,185 +197,195 @@ def head(title, desc, url, brand, extra=""):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="{b[3]}">
+<meta name="theme-color" content="{colors[1]}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>{css}</style>
-{extra}
+{ld}
 </head>
 <body>
+<div class="top"><div class="wrap in"><a class="nm" href="{BASE}/">صيانة الأجهزة المنزلية</a><nav>{navh}</nav>{tel()}</div></div>
+<div class="hero"><div class="wrap in">
+<div class="art"><div class="big">{icon}</div><div class="t">{esc(icon_t)}</div><div class="ph">📞 {PHONE}</div></div>
+<div><span class="tag">📍 {esc(tag)}</span><h1>{esc(h1)}</h1><p class="lead">{esc(lead)}</p>
+<div class="btns"><a class="btn" href="tel:{PHONE}">📞 احجز زيارة الفني</a><a class="btn o" href="#more">اكتشف المزيد ↓</a></div></div>
+</div></div>
+<main id="more"><div class="wrap">
+{body}
+<div class="cl"><h2>اتصل الآن لحجز زيارة الفني</h2><a class="btn" href="tel:{PHONE}">📞 {PHONE}</a></div>
+</div></main>
+<footer><div class="wrap">للتواصل والحجز: <a href="tel:{PHONE}">{PHONE}</a>
+<div class="chips">{foot_links}</div></div></footer>
+<div class="bar"><a href="tel:{PHONE}">📞 اتصل الآن {PHONE}</a></div>
+</body></html>
 """
 
-
-def header(brand):
-    return f"""<header><div class="wrap hd">
-<a class="logo" href="./">{CENTER}<small>صيانة {brand[1]} · {brand[2]}</small></a>
-<a class="btn" href="tel:{PHONE}">📞 {PHONE}</a>
-</div></header>
-"""
-
-
-def bar():
-    return f"""<div class="bar"><a href="tel:{PHONE}">📞 اتصل الآن</a><a class="w" href="https://wa.me/{PHONE_INTL}">واتساب</a></div>
-"""
-
-
-def footer(brand, cur_slug=None):
-    links = " ".join(
-        f'<a href="{BASE}/{b[0]}/">{b[1]}</a>' for b in BRANDS if b[0] != brand[0]
-    )
-    return f"""<footer><div class="wrap">
-<strong style="color:#fff">{CENTER}</strong><br>
-للتواصل والحجز: <a href="tel:{PHONE}">{PHONE}</a> · <a href="https://wa.me/{PHONE_INTL}">واتساب</a> · <a href="{BASE}/">الموقع الرئيسي</a>
-<div class="brands"><span>صيانة ماركات أخرى:</span> {links}</div>
-<p>إخلاء مسؤولية: {CENTER} مركز صيانة مستقل ولا يمثل شركة {brand[1]} ولا يُعد وكيلاً رسمياً لها. اسم {brand[1]} و{brand[2]} علامتان تجاريتان لأصحابهما ويُذكران هنا لتوضيح نوع الأجهزة التي نقوم بصيانتها فقط.</p>
-</div></footer>
-"""
-
-
-def govs_grid(brand, cur=None):
-    out = ['<div class="govs">']
-    for slug, name, _ in GOVS:
-        cls = ' class="cur"' if slug == cur else ""
-        out.append(f'<a{cls} href="{BASE}/{brand[0]}/{slug}.html">{name}</a>')
-    out.append("</div>")
-    return "\n".join(out)
-
-
-def services():
+def box(h2, inner): return f'<div class="box"><h2>{esc(h2)}</h2>{inner}</div>'
+def chips(items, cur=None):
+    out = []
+    for t, u in items:
+        c = ' class="cur"' if u == cur else ""
+        out.append('<a%s href="%s">%s</a>' % (c, u, esc(t)))
+    return '<div class="chips">' + "".join(out) + "</div>"
+def cards(items):
     return '<div class="grid">' + "".join(
-        f'<div class="card"><div class="ic">{i}</div><h3>{esc(t)}</h3><p>{esc(d)}</p></div>'
-        for i, t, d in APPLIANCES
-    ) + "</div>"
+        (f'<a class="card" href="{u}"><h3>{esc(t)}</h3><p>{esc(d)}</p></a>' if u else f'<div class="card"><h3>{esc(t)}</h3><p>{esc(d)}</p></div>') for t, d, u in items) + "</div>"
 
-
-def steps():
-    return '<div class="grid steps">' + "".join(
-        f'<div class="card"><div class="n">{n}</div><h3>{esc(t)}</h3><p>{esc(d)}</p></div>' for n, t, d in STEPS
-    ) + "</div>"
-
-
-def cta(white=True):
-    return f'<div class="cta"><a class="btn alt" href="tel:{PHONE}">📞 اتصل: {PHONE}</a><a class="btn wa" href="https://wa.me/{PHONE_INTL}">💬 واتساب</a></div>'
-
-
-def faq_items(brand, place):
-    b = brand[1]
-    return [
-        (f"هل تقومون بصيانة أجهزة {b} في {place}؟",
-         f"نعم، نستقبل طلبات صيانة أجهزة {b} المنزلية في {place}. اتصل على {PHONE} واذكر نوع الجهاز والعطل لنحدد معك موعد الزيارة."),
-        (f"هل أنتم الوكيل الرسمي لـ {b}؟",
-         f"لا، نحن مركز صيانة مستقل ولا نمثل شركة {b}. نقدم خدمة الفحص والإصلاح لأجهزتها بواسطة فنيين متخصصين."),
-        ("كيف أحجز زيارة الفني؟",
-         f"اتصل على {PHONE} أو راسلنا على واتساب بنوع الجهاز والموديل ووصف العطل وعنوانك، وسنحدد لك الموعد."),
-        ("هل أعرف تكلفة الإصلاح قبل البدء؟",
-         "الفني يفحص الجهاز أولاً ويشرح لك العطل والتكلفة المتوقعة، ولا يبدأ الإصلاح إلا بموافقتك."),
+def faq(brand, place, app=None):
+    b = brand[1]; a = app or "أجهزة"
+    items = [
+     (f"هل تقومون بصيانة {a} {b} في {place}؟", f"نعم، نستقبل طلبات صيانة {a} {b} في {place}. اتصل على {PHONE} واذكر العطل والموديل لنحدد موعد الزيارة."),
+     (f"هل أنتم الوكيل الرسمي لـ {b}؟", f"لا، نقدم خدمة الفحص والإصلاح بشكل مستقل ولا نمثل شركة {b}."),
+     ("كيف أحجز زيارة الفني؟", f"اتصل على {PHONE} واذكر نوع الجهاز والموديل ووصف العطل وعنوانك، وسنحدد لك الموعد."),
+     ("هل يتم الإصلاح داخل المنزل؟", "نعم، الفني يأتي إلى موقع الجهاز ويفحصه ويحدد العطل أولاً."),
     ]
+    html_ = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a_)}</p></details>" for q, a_ in items)
+    return items, box("أسئلة شائعة", html_)
 
+def ld(brand, name, url, area, items):
+    biz = {"@context": "https://schema.org", "@type": "HomeAndConstructionBusiness", "name": name, "url": url, "telephone": "+2" + PHONE, "areaServed": area}
+    fq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
+    return '<script type="application/ld+json">' + json.dumps(biz, ensure_ascii=False) + '</script>\n<script type="application/ld+json">' + json.dumps(fq, ensure_ascii=False) + '</script>'
 
-def faq_html(items):
-    return "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in items)
+APPBR = {a[0]: set(a[4]) for a in APPS}
+AMAP = {a[0]: a for a in APPS}
+def brand_apps(b): return [a for a in APPS if b in APPBR[a[0]]]
 
+def others_foot(cur_brand=None):
+    return "".join(f'<a href="{BASE}/{a[0]}/">صيانة {a[1]}</a>' for a in APPS)
 
-def jsonld(brand, name, url, area, items):
-    biz = {
-        "@context": "https://schema.org",
-        "@type": "HomeAndConstructionBusiness",
-        "name": f"{CENTER} - صيانة {brand[1]}",
-        "url": url,
-        "telephone": "+2" + PHONE,
-        "areaServed": area,
-        "description": f"صيانة أجهزة {brand[1]} المنزلية في {area}.",
-    }
-    faq = {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items
-        ],
-    }
-    return ('<script type="application/ld+json">' + json.dumps(biz, ensure_ascii=False) + "</script>\n"
-            '<script type="application/ld+json">' + json.dumps(faq, ensure_ascii=False) + "</script>")
+def nav_for(brand=None):
+    n = [("الرئيسية", BASE + "/")] + [(a[1], f"{BASE}/{a[0]}/") for a in APPS]
+    return n
 
+OTHER_APPS = [
+ ("❄️", "تكييفات", "شحن الفريون والتنظيف وإصلاح الكمبروسر والمروحة وأعطال البوردة."),
+ ("🍽️", "غسالات أطباق", "مشاكل التصريف والتسخين والرش وعدم بدء الدورة."),
+ ("🌀", "نشافات ملابس", "التسخين والدوران وفلتر الهواء وأعطال الحساسات."),
+ ("🍲", "ميكروويف وشفاطات", "إصلاح الميكروويف والشفاطات وأجهزة المطبخ."),
+ ("🚿", "سخانات", "الريزستانس والترموستات ومنع التسريب."),
+ ("🧊", "ديب فريزر", "عدم التجميد وتكوّن الثلج والكمبروسر."),
+]
 
-def home(brand):
-    slug, ar, en = brand[0], brand[1], brand[2]
+def steps_box():
+    s = [("١", "اتصل بنا", "اذكر نوع الجهاز والماركة والعطل."), ("٢", "تحديد الموعد", "نحدد معك موعد زيارة الفني في منطقتك."), ("٣", "الفحص والإصلاح", "الفني يفحص الجهاز ويحدد العطل ثم يبدأ الإصلاح.")]
+    return box("كيف نخدمك", cards([(f"{n}. {t}", d, None) for n, t, d in s]))
+
+def brand_home(b):
+    br = BMAP[b]; ar = br[1]; col = (br[3], br[4])
+    url = f"{BASE}/{b}/"
+    title = f"صيانة {ar} في مصر"
+    desc = f"صيانة أجهزة {ar} ({br[2]}) المنزلية في كل المحافظات. اتصل {PHONE}."
+    apps = brand_apps(b)
+    items, fq = faq(br, "محافظتك")
+    app_cards = [(f"صيانة {a[1]} {ar}", a[5], f"{BASE}/{a[0]}/{b}.html") for a in apps] + [(f"صيانة {t} {ar}", d, None) for _, t, d in OTHER_APPS]
+    govs = chips([(g[1], f"{BASE}/{b}/{g[0]}.html") for g in GOVS])
+    body = (f'<div class="sum"><b>باختصار:</b> فنيون لفحص وإصلاح أجهزة {ar} المنزلية في 27 محافظة. اختر الجهاز أو المحافظة للوصول إلى الصفحة المناسبة.</div>'
+            + box(f"أجهزة {ar} التي نصلحها", cards(app_cards))
+            + box(f"اختر محافظتك", govs)
+            + steps_box() + fq
+            + box("ماركات أخرى", chips([(x[1], f"{BASE}/{x[0]}/") for x in BRANDS if x[0] != b])))
+    return f"{b}/index.html", url, page(title, desc, url, col, nav_for(), f"صيانة {ar} في مصر", title, f"فحص وإصلاح أجهزة {ar} في منزلك. اختر الجهاز أو محافظتك.", "🛠️", f"صيانة {ar}", body, ld(br, title, url, "مصر", items), others_foot())
+
+def brand_gov(b, gi):
+    br = BMAP[b]; ar = br[1]; col = (br[3], br[4]); g = GOVS[gi]
+    gs, gn, areas = g
+    url = f"{BASE}/{b}/{gs}.html"
+    title = f"صيانة {ar} في {gn}"
+    desc = f"صيانة أجهزة {ar} في {gn}: ثلاجات وغسالات وبوتاجازات وتكييفات. نخدم {'، '.join(areas[:4])}. اتصل {PHONE}."
+    apps = brand_apps(b)
+    items, fq = faq(br, gn)
+    app_cards = [(f"صيانة {a[1]} {ar} في {gn}", a[5], f"{BASE}/{a[0]}/{b}/{gs}.html") for a in apps] + [(f"{t}", d, None) for _, t, d in OTHER_APPS]
+    near = [GOVS[(gi + k) % len(GOVS)] for k in range(1, 9)]
+    body = (f'<div class="sum"><b>باختصار:</b> نوفر فنياً لفحص وإصلاح أجهزة {ar} في {gn} ومناطقها، اتصل واذكر منطقتك والعطل.</div>'
+            + box(f"مناطق الخدمة في {gn}", '<div class="chips">' + "".join(f"<span>{esc(a)}</span>" for a in areas) + f'<span>وباقي مناطق {esc(gn)}</span></div>')
+            + box(f"أجهزة {ar} التي نصلحها في {gn}", cards(app_cards))
+            + steps_box() + fq
+            + box(f"صيانة {ar} في محافظات أخرى", chips([(f"{n[1]}", f"{BASE}/{b}/{n[0]}.html") for n in near]))
+            + box(f"روابط", f'<div class="crumb"><a href="{BASE}/{b}/">كل خدمات صيانة {ar}</a></div>' ))
+    return f"{b}/{gs}.html", url, page(title, desc, url, col, nav_for(), f"صيانة {ar} في {gn}", title, f"هل جهاز {ar} لديك في {gn} متعطل؟ اتصل بنا واذكر منطقتك لنحدد موعد الزيارة.", "📍", gn, body, ld(br, title, url, gn, items), others_foot())
+
+def hub(a):
+    slug, ar, one, icon, brands, txt, faults = a
     url = f"{BASE}/{slug}/"
-    title = f"صيانة {ar} في جميع محافظات مصر | {CENTER}"
-    desc = f"صيانة أجهزة {ar} ({en}) المنزلية: ثلاجات، غسالات، تكييفات وأكثر في كل محافظات مصر. اتصل {PHONE} لحجز زيارة الفني."
-    items = faq_items(brand, "محافظتك")
-    h = head(title, desc, url, brand, jsonld(brand, title, url, "مصر", items))
-    h += header(brand)
-    h += f"""<div class="hero"><div class="wrap">
-<h1>صيانة {ar} في جميع محافظات مصر</h1>
-<p>فنيون متخصصون في فحص وإصلاح أجهزة {ar} المنزلية. اختر محافظتك أو اتصل بنا مباشرة لحجز زيارة الفني.</p>
-{cta()}
-<div class="badges"><span>✔ تغطية كل المحافظات</span><span>✔ فحص قبل الإصلاح</span><span>✔ قطع غيار مناسبة</span><span>✔ فنيون متخصصون</span></div>
-</div></div>
-<section><div class="wrap"><h2>الأجهزة التي نقوم بصيانتها</h2><p class="sub">نصلح أجهزة {ar} المنزلية الشائعة بأنواعها.</p>{services()}</div></section>
-<section style="background:#fff"><div class="wrap"><h2>خطوات بسيطة للحصول على الخدمة</h2><p class="sub">من الاتصال حتى إصلاح الجهاز.</p>{steps()}</div></section>
-<section><div class="wrap"><h2>اختر محافظتك</h2><p class="sub">خدمة صيانة {ar} في 27 محافظة.</p>{govs_grid(brand)}</div></section>
-<section style="background:#fff"><div class="wrap"><h2>أسئلة شائعة</h2><p class="sub">&nbsp;</p>{faq_html(items)}</div></section>
-<div class="band"><div class="wrap"><h2>جهاز {ar} لديك متعطل؟</h2><p>اتصل الآن واذكر نوع الجهاز والعطل.</p>{cta()}</div></div>
-"""
-    h += footer(brand) + bar() + "</body></html>\n"
-    return h
+    title = f"صيانة {ar} لجميع الماركات في مصر"
+    desc = f"صيانة {ar} في كل المحافظات: اختر الماركة ثم المحافظة. اتصل {PHONE}."
+    body = (f'<div class="sum"><b>باختصار:</b> {esc(txt)} اختر ماركة {one} للانتقال إلى صفحات المحافظات.</div>'
+            + box(f"أشهر أعطال {ar}", cards([(t, d, None) for t, d in faults]))
+            + box(f"ماركات {ar}", cards([(f"صيانة {ar} {BMAP[x][1]}", BMAP[x][2], f"{BASE}/{slug}/{x}.html") for x in brands]))
+            + box("المحافظات", "<p>اختر الماركة أولاً ثم محافظتك من صفحتها.</p>")
+            + box("أجهزة أخرى", chips([(f"صيانة {o[1]}", f"{BASE}/{o[0]}/") for o in APPS if o[0] != slug])))
+    items = [(f"هل تصلحون {ar} لجميع الماركات؟", f"نصلح {ar} لمعظم الماركات المتداولة في مصر. اتصل على {PHONE} واذكر الماركة.")]
+    return f"{slug}/index.html", url, page(title, desc, url, HUBC, nav_for(), f"صيانة {ar} في مصر", title, txt, icon, f"صيانة {ar}", body, ld(None, title, url, "مصر", items), others_foot())
 
+def app_brand(a, b):
+    slug, ar, one, icon, brands, txt, faults = a
+    br = BMAP[b]; bn = br[1]; col = (br[3], br[4])
+    url = f"{BASE}/{slug}/{b}.html"
+    title = f"صيانة {ar} {bn} في مصر"
+    desc = f"صيانة {ar} {bn} ({br[2]}) في كل المحافظات. اختر محافظتك أو اتصل {PHONE}."
+    items, fq = faq(br, "محافظتك", ar)
+    sib = [x for x in brands if x != b]; j = brands.index(b)
+    near = [sib[(j + k) % len(sib)] for k in range(min(8, len(sib)))]
+    body = (f'<div class="sum"><b>باختصار:</b> {esc(txt)} متخصصون في {one} {bn} في 27 محافظة.</div>'
+            + box(f"أشهر أعطال {ar} {bn}", cards([(t, d, None) for t, d in faults]))
+            + box(f"اختر محافظتك", chips([(g[1], f"{BASE}/{slug}/{b}/{g[0]}.html") for g in GOVS]))
+            + fq
+            + box(f"ماركات أخرى من {ar}", chips([(BMAP[x][1], f"{BASE}/{slug}/{x}.html") for x in near]))
+            + box("روابط", f'<div class="chips"><a href="{BASE}/{slug}/">كل ماركات {ar}</a><a href="{BASE}/{b}/">كل خدمات صيانة {bn}</a></div>'))
+    return f"{slug}/{b}.html", url, page(title, desc, url, col, nav_for(), f"صيانة {ar} {bn}", title, f"فني متخصص لفحص وإصلاح {one} {bn} في منزلك. اختر محافظتك أو اتصل بنا.", icon, f"{ar} {bn}", body, ld(br, title, url, "مصر", items), others_foot())
 
-def gov_page(brand, g, idx):
-    slug, ar, en = brand[0], brand[1], brand[2]
-    gslug, gname, areas = g
-    url = f"{BASE}/{slug}/{gslug}.html"
-    title = f"صيانة {ar} في {gname} | {CENTER}"
-    desc = f"صيانة أجهزة {ar} في {gname}: ثلاجات وغسالات وتكييفات وبوتاجازات. نخدم {'، '.join(areas[:4])} وباقي مناطق {gname}. اتصل {PHONE}."
-    items = faq_items(brand, gname)
-    h = head(title, desc, url, brand, jsonld(brand, title, url, gname, items))
-    h += header(brand)
-    near = [GOVS[(idx + k) % len(GOVS)] for k in (1, 2, 3, 4)]
-    near_links = " · ".join(f'<a style="text-decoration:underline" href="{BASE}/{slug}/{n[0]}.html">صيانة {ar} في {n[1]}</a>' for n in near)
-    h += f"""<div class="hero"><div class="wrap">
-<div class="crumb"><a href="{BASE}/{slug}/">صيانة {ar}</a> › {gname}</div>
-<h1>صيانة {ar} في {gname}</h1>
-<p>هل جهاز {ar} لديك في {gname} متعطل؟ نوفر لك فنياً متخصصاً لفحص الجهاز وإصلاحه. اتصل بنا واذكر منطقتك لنحدد موعد الزيارة.</p>
-{cta()}
-<div class="badges"><span>📍 {gname}</span><span>✔ فحص قبل الإصلاح</span><span>✔ فنيون متخصصون</span></div>
-</div></div>
-<section><div class="wrap"><h2>مناطق الخدمة في {gname}</h2><p class="sub">نستقبل طلبات صيانة {ar} في {gname} ومنها:</p>
-<div class="areas">{''.join(f'<span>{esc(a)}</span>' for a in areas)}<span>وباقي مناطق {gname}</span></div></div></section>
-<section style="background:#fff"><div class="wrap"><h2>أجهزة {ar} التي نصلحها في {gname}</h2><p class="sub">أعطال شائعة نتعامل معها يومياً.</p>{services()}</div></section>
-<section><div class="wrap"><h2>كيف نخدمك في {gname}</h2><p class="sub">ثلاث خطوات فقط.</p>{steps()}</div></section>
-<section style="background:#fff"><div class="wrap"><h2>أسئلة شائعة عن صيانة {ar} في {gname}</h2><p class="sub">&nbsp;</p>{faq_html(items)}</div></section>
-<section><div class="wrap"><h2>صيانة {ar} في باقي المحافظات</h2><p class="sub">{near_links}</p>{govs_grid(brand, gslug)}</div></section>
-<div class="band"><div class="wrap"><h2>احجز صيانة {ar} في {gname} الآن</h2><p>اتصل على {PHONE} أو راسلنا على واتساب.</p>{cta()}</div></div>
-"""
-    h += footer(brand, gslug) + bar() + "</body></html>\n"
-    return h
-
+def app_brand_gov(a, b, gi):
+    slug, ar, one, icon, brands, txt, faults = a
+    br = BMAP[b]; bn = br[1]; col = (br[3], br[4]); g = GOVS[gi]
+    gs, gn, areas = g
+    url = f"{BASE}/{slug}/{b}/{gs}.html"
+    title = f"صيانة {ar} {bn} في {gn}"
+    desc = f"صيانة {ar} {bn} في {gn}: نخدم {'، '.join(areas[:4])} وباقي المناطق. اتصل {PHONE}."
+    items, fq = faq(br, gn, ar)
+    near_g = [GOVS[(gi + k) % len(GOVS)] for k in range(1, 9)]
+    sib = [x for x in brands if x != b]; j = brands.index(b)
+    near_b = [sib[(j + k) % len(sib)] for k in range(min(8, len(sib)))]
+    body = (f'<div class="sum"><b>باختصار:</b> نوفر فنياً لفحص وإصلاح {one} {bn} في {gn}. {esc(txt)}</div>'
+            + box(f"مناطق الخدمة في {gn}", '<div class="chips">' + "".join(f"<span>{esc(x)}</span>" for x in areas) + f"<span>وباقي مناطق {esc(gn)}</span></div>")
+            + box(f"أشهر أعطال {ar} {bn} في {gn}", cards([(t, d, None) for t, d in faults]))
+            + steps_box() + fq
+            + box(f"صيانة {ar} {bn} في محافظات أخرى", chips([(n[1], f"{BASE}/{slug}/{b}/{n[0]}.html") for n in near_g]))
+            + box(f"صيانة {ar} في {gn} لماركات أخرى", chips([(BMAP[x][1], f"{BASE}/{slug}/{x}/{gs}.html") for x in near_b]))
+            + box("روابط", f'<div class="chips"><a href="{BASE}/{slug}/">كل ماركات {ar}</a><a href="{BASE}/{slug}/{b}.html">{ar} {bn} في كل المحافظات</a><a href="{BASE}/{b}/{gs}.html">كل أجهزة {bn} في {gn}</a></div>'))
+    return f"{slug}/{b}/{gs}.html", url, page(title, desc, url, col, nav_for(), f"{ar} {bn} · {gn}", title, f"هل {one} {bn} لديك في {gn} متعطلة؟ اتصل بنا واذكر منطقتك والعطل لنحدد موعد الزيارة.", icon, f"{ar} {bn} في {gn}", body, ld(br, title, url, gn, items), others_foot())
 
 def write(path, s):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
+    p = os.path.join(OUT, path)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
         f.write(s)
-
 
 def main():
     urls = [BASE + "/"]
+    n = 0
+    def emit(t):
+        nonlocal n
+        p, u, h = t
+        write(p, h); urls.append(u); n += 1
     for b in BRANDS:
-        write(os.path.join(OUT, b[0], "index.html"), home(b))
-        urls.append(f"{BASE}/{b[0]}/")
-        for i, g in enumerate(GOVS):
-            write(os.path.join(OUT, b[0], g[0] + ".html"), gov_page(b, g, i))
-            urls.append(f"{BASE}/{b[0]}/{g[0]}.html")
-    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-        f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
-    write(os.path.join(OUT, "sitemap.xml"), sm)
-    print(len(urls), "urls")
-
+        emit(brand_home(b[0]))
+        for gi in range(len(GOVS)):
+            emit(brand_gov(b[0], gi))
+    for a in APPS:
+        for x in a[4]:
+            assert x in BMAP, x
+        emit(hub(a))
+        for b in a[4]:
+            emit(app_brand(a, b))
+            for gi in range(len(GOVS)):
+                emit(app_brand_gov(a, b, gi))
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
+    write("sitemap.xml", sm)
+    print(n, "pages,", len(urls), "urls")
 
 main()
