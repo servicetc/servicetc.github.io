@@ -344,6 +344,13 @@ def brand_gov(b, gi):
             + box(f"روابط", f'<div class="crumb"><a href="{BASE}/{b}/">كل خدمات صيانة {ar}</a></div>' ))
     return f"{b}/{gs}.html", url, page(title, desc, url, col, nav_for(), f"صيانة {ar} في {gn}", title, f"هل جهاز {ar} لديك في {gn} متعطل؟ اتصل بنا واذكر منطقتك لنحدد موعد الزيارة.", "📍", gn, body, ld(br, title, url, gn, items), others_foot())
 
+def _dist_box(slug):
+    if slug not in areas.SLUGS:
+        return '<div class="chips">' + "".join(f"<span>{esc(g[1])}</span>" for g in GOVS) + "</div>"
+    allowed = areas.SLUG_GOVS.get(slug)
+    gs = [g for g in (list(GOVS) + areas.EXTRA) if allowed is None or g[0] in allowed]
+    return chips([(g[1], f"{BASE}/{slug}/cities/{g[0]}.html") for g in gs])
+
 def hub(a):
     slug, ar, one, icon, brands, txt, faults = a
     url = f"{BASE}/{slug}/"
@@ -352,7 +359,7 @@ def hub(a):
     body = (f'<div class="sum"><b>باختصار:</b> {esc(txt)}</div>'
             + box(f"ماركات {ar} التي نصلحها", cards([(f"صيانة {ar} {BMAP[x][1]}", BMAP[x][2], f"{BASE}/{slug}/{x}.html") for x in brands]))
             + box(f"أشهر أعطال {ar}", cards([(t, d, None) for t, d in faults]))
-            + box(f"مناطق الخدمة", (chips([(g[1], f"{BASE}/{slug}/cities/{g[0]}.html") for g in (list(GOVS) + areas.EXTRA)]) if slug in ("fridges", "washing-machines", "ac") else '<div class="chips">' + "".join(f"<span>{esc(g[1])}</span>" for g in GOVS) + "</div>"))
+            + box(f"مناطق الخدمة", _dist_box(slug))
             + steps_box()
             + box("أجهزة أخرى", chips([(f"صيانة {o[1]}", f"{BASE}/{o[0]}/") for o in APPS if o[0] != slug])))
     items = [(f"هل تصلحون {ar} لجميع الماركات؟", f"نصلح {ar} لمعظم الماركات المتداولة في مصر. اتصل على {PHONE} واذكر الماركة."),

@@ -36,7 +36,12 @@ AREAS["ain-sokhna"] = [tuple(x.split(":", 1)) for x in "ain-sokhna:العين ا
 AREAS["hurghada"] = [tuple(x.split(":", 1)) for x in "dahar:الدهار|sakkala:السقالة|kawther:الكوثر|sahl-hasheesh:سهل حشيش|makadi:مكادي|gouna:الجونة|sahara:صحارى|ahyaa:الأحياء".split("|")]
 EXTRA = [("north-coast", "الساحل الشمالي"), ("ain-sokhna", "السخنة"), ("hurghada", "الغردقة")]
 PLACES = None  # set in pages()
-SLUGS = ("fridges", "washing-machines", "ac")
+SLUGS = ("fridges", "washing-machines", "ac", "cookers")
+# district pages for these slugs exist only inside these governorates
+SLUG_GOVS = {"cookers": ("cairo", "giza", "alexandria")}
+GAS_SLUGS = {"cookers", "water-heaters"}
+GAS = ("لو شامم ريحة غاز: اطلع من المكان على طول، متلمسش أي مفتاح كهرباء ولا تشعل أي حاجة، "
+       "واتصل بـ ١٢٩ من مكان آمن. رقم الصيانة ده للحجز، مش للطوارئ.")
 
 import zlib
 def H(*a): return zlib.crc32("|".join(map(str, a)).encode("utf-8"))
@@ -178,6 +183,56 @@ VISIT = [
  ("٤. إصلاح", "بعد تحديد العطل يبدأ الإصلاح."),
 ]
 
+# ---- cookers: district content ----
+FAULT["cookers"] = [
+ ("الشعلة لا تشتعل", "بتدوس على الشعلة ومفيش لهب، أو الولاعة بتشرر ومش بتولّع.",
+  "ممكن يكون البوجيه أو الولاعة أو المحبس أو فتحة الشعلة مسدودة، أو مفيش غاز واصل للجهاز.",
+  "الفني بيفحص البوجيه والولاعة والمحبس وفتحة الشعلة ووصول الغاز ويحدد السبب قبل تغيير أي قطعة."),
+ ("لهب ضعيف أو غير منتظم", "اللهب بيبقى أصفر أو ضعيف أو بيرقص على الشعلة.",
+  "انسداد في فتحات الشعلة أو خلل في خلط الهواء مع الغاز أو ضعف في الضغط.",
+  "بيتنضف رأس الشعلة وتتظبط فتحات الهواء ويتقاس وصول الغاز."),
+ ("الفرن لا يسخن", "شعلة الفرن بتولّع لكن الفرن مش بيسخن أو حرارته ضعيفة.",
+  "عطل في شعلة الفرن أو الترموستات أو صمام الغاز أو الحساس.",
+  "بيتفحص شعلة الفرن والترموستات والصمام والحساس ويتحدد السبب."),
+ ("الإشعال الكهربائي", "الشرارة مش بتظهر خالص، أو بتفضل شغالة بعد ما الشعلة تولّع.",
+  "البوجيه أو الكابل أو الموديول أو رطوبة في رأس الشعلة.",
+  "بيتفحص البوجيه والكابل والموديول ويتجفف رأس الشعلة."),
+ ("المحبس بيلف بصعوبة", "محبس الغاز بيلف بصعوبة أو بيقف في نص الطريق.",
+  "جوان تالف أو تراكم دهون أو تلف في المحبس نفسه.",
+  "بيتغير الجوان أو المحبس بعد الفحص، وبيتأكد من الوصلات بعد التركيب."),
+ ("الشعلة بتنطفئ لوحدها", "الشعلة بتولّع وبعد ثواني بتنطفئ، أو بتطفي في نص الاستخدام.",
+  "حساس اللهب أو الثرمستوكوبل أو فتحة الهواء أو انسداد في الشعلة.",
+  "بيتفحص حساس اللهب والثرمستوكوبل والفتحات ويتأكد من ثبات اللهب."),
+]
+CLIM["cookers"] = {
+ "metro": ["البوتاجاز في الشقق الصغيرة بيبقى جنب الحيطة أو الدولاب، وده بيقلل التهوية حوالين الشعلة.",
+           "ضغط الغاز في العمارات القديمة بيفرق من دور لدور، وده بيبان في لون اللهب وقوته."],
+ "coast": ["رطوبة الإسكندرية بتأثر على الولاعة الكهربائية وحساس اللهب، وأحياناً الشرارة بتبقى ضعيفة.",
+           "الملوحة قرب البحر بتسرّع الصدأ في أجزاء البوتاجاز المعدنية والشعلات."],
+ "delta": ["البوتاجاز في البيوت الكبيرة بيشتغل كذا مرة في اليوم، فالشعلات بتحتاج تنظيف دوري.",
+           "تفاوت الضغط بيفرق في لون اللهب، ولازم يتفحص لو اللهب بقى أصفر."],
+ "upper": ["حرارة الصيف العالية بتخلي الشعلة والولاعة أسخن، والمروحة أو التهوية بتفرق في الأداء.",
+           "التراب بيرسب على فتحات الشعلة مع الوقت وبيضعف اللهب."],
+ "desert": ["التراب والجو الجاف بيرسبوا على فتحات الشعلة والولاعة.",
+            "البوتاجازات في الشقق اللي بتتقفل لفترات بتحتاج فحص للوصلات قبل التشغيل."],
+}
+INTRO["cookers"] = [
+ "البوتاجاز هو أكتر جهاز في المطبخ بيتعامل مع نار وغاز، وأي عطل في الشعلة أو المحبس لازم يتفحص بدري.",
+ "أعطال الشعلة والفرن والولاعة أسبابها مختلفة، والفحص بيحدد السبب قبل تغيير أي قطعة.",
+ "الفني بيفحص البوتاجاز في مطبخك وبيتأكد من المحابس والوصلات قبل أي إصلاح.",
+ "ولو فيه ريحة غاز في أي وقت، دي طوارئ مش حجز صيانة: اطلع من المكان واتصل بـ ١٢٩ من مكان آمن.",
+]
+FAQS["cookers"] = [
+ ("هل تصلحون البوتاجاز في البيت؟", "نعم، الفني بيفحص ويصلح البوتاجاز في مطبخك."),
+ ("شامم ريحة غاز، أعمل إيه؟", "اطلع من المكان على طول، متلمسش أي مفتاح كهرباء ولا تشعل أي حاجة، واتصل بـ ١٢٩ من مكان آمن. رقم الصيانة للحجز مش للطوارئ."),
+ ("ماذا أجهز قبل الاتصال؟", "ماركة البوتاجاز وعدد الشعلات ونوع العطل (شعلة، فرن، ولاعة، محبس) ومنطقتك."),
+ ("الشعلة بتولّع وتطفي، ده خطر؟", "لو معاها ريحة غاز اتبع خطوات الطوارئ: اطلع واتصل بـ ١٢٩. لو مفيش ريحة، دي حالة محتاجة فحص سريع."),
+ ("هل تتعاملون مع البوتاجازات ٦٠ و٩٠ سم؟", "نعم، بنفحص الأنواع المتداولة في السوق المصري."),
+ ("هل تغيّرون المحبس؟", "بنفحص المحبس والوصلات، ولو محتاج تغيير بنقولك قبل التنفيذ."),
+ ("هل تصلحون الولاعة الكهربائية؟", "نعم، البوجيه والكابل والموديول بيتفحصوا ويتغيروا لو محتاجين."),
+ ("كيف أحجز موعد الزيارة؟", "اتصل واذكر الماركة والعطل ومنطقتك."),
+]
+
 def pages(g):
     page, box, chips, cards, ld, nav_for, others_foot = (g[k] for k in ("page", "box", "chips", "cards", "ld", "nav_for", "others_foot"))
     GOVS, BMAP, AMAP, BASE, PHONE, HUBC, esc = (g[k] for k in ("GOVS", "BMAP", "AMAP", "BASE", "PHONE", "HUBC", "esc"))
@@ -190,6 +245,9 @@ def pages(g):
         q0 = (f"هل تغطون {place}؟", f"نعم، نستقبل طلبات الصيانة في {place}. اتصل على {PHONE} واذكر منطقتك والعطل.")
         items = [q0] + pool
         return items, box("أسئلة شائعة", "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in items))
+    def gas_box(slug):
+        if slug not in GAS_SLUGS: return ""
+        return box("لو شامم ريحة غاز", '<p style="font-weight:700;color:#8a1c1c">' + esc(GAS) + '</p>')
     def faults_box(slug, key, place, ar):
         fl = rot(FAULT[slug], key)
         parts = "".join(
@@ -204,8 +262,9 @@ def pages(g):
         return [(f"صيانة {ar} {BMAP[b][1]}", BMAP[b][2], f"{BASE}/{slug}/{b}.html") for b in brands]
     for slug in SLUGS:
         a = AMAP[slug]
+        places = [p for p in PLACES if slug not in SLUG_GOVS or p[0] in SLUG_GOVS[slug]]
         _, ar, one, icon, brands, txt, _f = a
-        for gs, gn in PLACES:
+        for gs, gn in places:
             ars = AREAS[gs]; cls = CLS[gs]
             names = "، ".join(n for _, n in ars)
             intro_paras = [pick(INTRO[slug], gs, slug, 1), pick(INTRO[slug], gs, slug, 2)]
@@ -216,13 +275,13 @@ def pages(g):
             desc = f"صيانة {ar} في {gn}: {'، '.join(n for _, n in ars[:4])} وباقي المناطق. اتصل {PHONE}."
             items, fq = faq_box(slug, ("g", gs), gn)
             body = (f'<div class="sum"><b>باختصار:</b> {esc(intro_paras[0])} {esc(LOCAL[gs])}</div>'
-                    + box(f"عن صيانة {ar} في {gn}", "<p>" + esc(" ".join(intro_paras)) + "</p><p>" + esc(" ".join(clim)) + "</p><p>" + esc(f"بنخدم {names}، وكل منطقة ليها صفحة بتوضح أعطال {ar} فيها. اتصل على {PHONE} واذكر منطقتك والماركة والعطل.") + "</p>")
+                    + gas_box(slug) + box(f"عن صيانة {ar} في {gn}", "<p>" + esc(" ".join(intro_paras)) + "</p><p>" + esc(" ".join(clim)) + "</p><p>" + esc(f"بنخدم {names}، وكل منطقة ليها صفحة بتوضح أعطال {ar} فيها. اتصل على {PHONE} واذكر منطقتك والماركة والعطل.") + "</p>")
                     + box(f"مناطق صيانة {ar} في {gn}", chips([(n, f"{BASE}/{slug}/cities/{gs}/{s}.html") for s, n in ars]))
                     + faults_box(slug, ("gf", gs), gn, ar)
                     + box("خطوات الزيارة", cards([(t, d, None) for t, d in VISIT]))
                     + box(f"ماركات {ar} التي نصلحها", cards(brand_cards(slug, gs, brands, ar, gn)))
                     + fq
-                    + box("أماكن أخرى", chips([(n, f"{BASE}/{slug}/cities/{s}.html") for s, n in PLACES if s != gs]))
+                    + box("أماكن أخرى", chips([(n, f"{BASE}/{slug}/cities/{s}.html") for s, n in places if s != gs]))
                     + box("روابط", f'<div class="chips"><a href="{BASE}/{slug}/">كل ماركات {ar}</a></div>'))
             out.append((f"{slug}/cities/{gs}.html", url, page(title, desc, url, HUBC, nav_for(), f"{ar} · {gn}", title, intro_paras[0], icon, f"{ar} في {gn}", body, ld(None, title, url, gn, items), others_foot())))
             for ai, (s, n) in enumerate(ars):
@@ -236,7 +295,7 @@ def pages(g):
                 aitems, afq = faq_box(slug, ("a", gs, s), n)
                 near_txt = "، ".join(m for _, m in near[:3])
                 abody = (f'<div class="sum"><b>باختصار:</b> {esc(ip[0])} نخدم {esc(n)} وما حولها في {esc(gn)}.</div>'
-                         + box(f"صيانة {ar} في {n}", "<p>" + esc(" ".join(ip)) + "</p><p>" + esc(cl) + "</p><p>" + esc(f"{LOCAL[gs]} بنخدم {n} وكمان {near_txt}. اتصل على {PHONE} واذكر الماركة والعطل لنحدد موعد الزيارة.") + "</p>")
+                         + gas_box(slug) + box(f"صيانة {ar} في {n}", "<p>" + esc(" ".join(ip)) + "</p><p>" + esc(cl) + "</p><p>" + esc(f"{LOCAL[gs]} بنخدم {n} وكمان {near_txt}. اتصل على {PHONE} واذكر الماركة والعطل لنحدد موعد الزيارة.") + "</p>")
                          + faults_box(slug, ("af", gs, s), n, ar)
                          + box("خطوات الزيارة", cards([(t, d, None) for t, d in VISIT]))
                          + box(f"ماركات {ar} التي نصلحها في {n}", cards(brand_cards(slug, gs, brands, ar, n)))
