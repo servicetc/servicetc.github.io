@@ -60,6 +60,11 @@ BRANDS = [
     ("lofra", "لوفرا", "Lofra", "#7f1d1d", "#430f0f"),
     ("teka", "تكا", "Teka", "#1f2937", "#0b1220"),
     ("elica", "إليكا", "Elica", "#334155", "#161f2b"),
+    ("candy", "كاندي", "Candy", "#c8102e", "#6b0a19"),
+    ("haier", "هاير", "Haier", "#0b5394", "#06315a"),
+    ("panasonic", "باناسونيك", "Panasonic", "#0b4ea2", "#062a5c"),
+    ("electrolux", "اليكترولوكس", "Electrolux", "#041e42", "#02112a"),
+    ("dihai", "ديهاي", "Dihai", "#0f766e", "#08433e"),
 ]
 
 
@@ -98,8 +103,8 @@ def S(s): return s.split()
 BMAP = {b[0]: b for b in BRANDS}
 GMAP = {g[0]: g for g in GOVS}
 
-FR = S("toshiba kiriazi fresh unionair alaska electrostar whitepoint beko lg samsung bosch hitachi siemens ariston ideal zanussi hoover midea sharp westinghouse goldi aeg kelvinator whirlpool whitewhale hisense general-electric universal tornado smeg")
-WM = S("toshiba kiriazi fresh unionair alaska electrostar whitepoint beko lg samsung bosch hitachi siemens ariston ideal zanussi hoover midea sharp westinghouse aeg whirlpool whitewhale hisense general-electric universal tornado smeg")
+FR = S("toshiba kiriazi fresh unionair alaska electrostar whitepoint beko lg samsung bosch hitachi siemens ariston ideal zanussi hoover midea sharp westinghouse goldi aeg kelvinator whirlpool whitewhale hisense general-electric universal tornado smeg candy haier panasonic electrolux dihai")
+WM = S("toshiba kiriazi fresh unionair alaska electrostar whitepoint beko lg samsung bosch hitachi siemens ariston ideal zanussi hoover midea sharp westinghouse aeg whirlpool whitewhale hisense general-electric universal tornado smeg candy haier panasonic electrolux dihai")
 CK = S("kiriazi fresh unionair alaska whitepoint beko bosch siemens smeg ariston ideal zanussi midea goldi aeg whirlpool whitewhale universal tornado power grand bergen koldair simfer glemgas alba franke bompani technogas magicchef mrchef icook lofra teka general-electric westinghouse")
 
 # slug, hub name, singular, icon, brands, hero text, faults [(title, text)]
