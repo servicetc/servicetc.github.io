@@ -417,6 +417,18 @@ def app_brand_gov(a, b, gi):
             + box("روابط", f'<div class="chips"><a href="{BASE}/{slug}/">كل ماركات {ar}</a><a href="{BASE}/{slug}/{b}.html">{ar} {bn} في كل المحافظات</a><a href="{BASE}/{b}/{gs}.html">كل أجهزة {bn} في {gn}</a></div>'))
     return f"{slug}/{b}/{gs}.html", url, page(title, desc, url, col, nav_for(), f"{ar} {bn} · {gn}", h1, f"هل {one} {bn} لديك في {gn} متعطلة؟ اتصل بنا واذكر منطقتك والعطل لنحدد موعد الزيارة.", icon, f"{ar} {bn} في {gn}", body, ld(br, h1, url, gn, items), others_foot())
 
+BODY_OPEN = '<main id="more"><div class="wrap">\n'
+BODY_CLOSE = '\n<div class="cl">'
+
+
+def apply_body(h, body):
+    i = h.find(BODY_OPEN)
+    j = h.find(BODY_CLOSE)
+    if i < 0 or j <= i:
+        return h
+    return h[:i + len(BODY_OPEN)] + body.strip() + h[j:]
+
+
 def write(path, s):
     p = os.path.join(OUT, path)
     os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -426,9 +438,15 @@ def write(path, s):
 def main():
     urls = [BASE + "/"]
     n = 0
+    here = os.path.dirname(os.path.abspath(__file__))
+
     def emit(t):
         nonlocal n
         p, u, h = t
+        cp = os.path.join(here, "..", "_content", p)
+        if os.path.isfile(cp):
+            with open(cp, encoding="utf-8") as f:
+                h = apply_body(h, f.read())
         write(p, h); urls.append(u); n += 1
     for b in BRANDS:
         emit(brand_home(b[0]))
