@@ -439,14 +439,31 @@ def main():
     urls = [BASE + "/"]
     n = 0
     here = os.path.dirname(os.path.abspath(__file__))
+    cache = {}
+
+    def override(p):
+        brand = p.split("/")[0]
+        if brand not in cache:
+            jp = os.path.join(here, "..", "_content", brand + ".json")
+            if os.path.isfile(jp):
+                with open(jp, encoding="utf-8") as f:
+                    cache[brand] = json.load(f)
+            else:
+                cache[brand] = {}
+        body = cache[brand].get(p)
+        if body is None:
+            fp = os.path.join(here, "..", "_content", p)
+            if os.path.isfile(fp):
+                with open(fp, encoding="utf-8") as f:
+                    body = f.read()
+        return body
 
     def emit(t):
         nonlocal n
         p, u, h = t
-        cp = os.path.join(here, "..", "_content", p)
-        if os.path.isfile(cp):
-            with open(cp, encoding="utf-8") as f:
-                h = apply_body(h, f.read())
+        body = override(p)
+        if body:
+            h = apply_body(h, body)
         write(p, h); urls.append(u); n += 1
     for b in BRANDS:
         emit(brand_home(b[0]))
