@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '_tools/**'
+      - '_content/**'
       - '.github/workflows/build.yml'
 permissions:
   contents: write
