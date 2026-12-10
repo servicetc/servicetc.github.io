@@ -320,6 +320,7 @@ def brand_home(b):
     br = BMAP[b]; ar = br[1]; col = (br[3], br[4])
     url = f"{BASE}/{b}/"
     title = f"صيانة {ar} في مصر {PHONE} | {SLOGAN}"
+    h1 = f"صيانة {ar} في مصر"
     desc = f"صيانة أجهزة {ar} ({br[2]}) المنزلية في كل المحافظات. اتصل {PHONE}."
     apps = brand_apps(b)
     items, fq = faq(br, "محافظتك")
@@ -330,13 +331,14 @@ def brand_home(b):
             + box(f"اختر محافظتك", govs)
             + steps_box() + fq
             + box("ماركات أخرى", chips([(x[1], f"{BASE}/{x[0]}/") for x in BRANDS if x[0] != b])))
-    return f"{b}/index.html", url, page(title, desc, url, col, nav_for(), f"صيانة {ar} في مصر", title, f"فحص وإصلاح أجهزة {ar} في منزلك. اختر الجهاز أو محافظتك.", "🛠️", f"صيانة {ar}", body, ld(br, title, url, "مصر", items), others_foot())
+    return f"{b}/index.html", url, page(title, desc, url, col, nav_for(), f"صيانة {ar} في مصر", h1, f"فحص وإصلاح أجهزة {ar} في منزلك. اختر الجهاز أو محافظتك.", "🛠️", f"صيانة {ar}", body, ld(br, h1, url, "مصر", items), others_foot())
 
 def brand_gov(b, gi):
     br = BMAP[b]; ar = br[1]; col = (br[3], br[4]); g = GOVS[gi]
     gs, gn, areas = g
     url = f"{BASE}/{b}/{gs}.html"
     title = f"صيانة {ar} في {gn} {PHONE} | {SLOGAN}"
+    h1 = f"صيانة {ar} في {gn}"
     desc = f"صيانة أجهزة {ar} في {gn}: ثلاجات وغسالات وبوتاجازات وتكييفات. نخدم {'، '.join(areas[:4])}. اتصل {PHONE}."
     apps = brand_apps(b)
     items, fq = faq(br, gn)
@@ -348,7 +350,7 @@ def brand_gov(b, gi):
             + steps_box() + fq
             + box(f"صيانة {ar} في محافظات أخرى", chips([(f"{n[1]}", f"{BASE}/{b}/{n[0]}.html") for n in near]))
             + box(f"روابط", f'<div class="crumb"><a href="{BASE}/{b}/">كل خدمات صيانة {ar}</a></div>' ))
-    return f"{b}/{gs}.html", url, page(title, desc, url, col, nav_for(), f"صيانة {ar} في {gn}", title, f"هل جهاز {ar} لديك في {gn} متعطل؟ اتصل بنا واذكر منطقتك لنحدد موعد الزيارة.", "📍", gn, body, ld(br, title, url, gn, items), others_foot())
+    return f"{b}/{gs}.html", url, page(title, desc, url, col, nav_for(), f"صيانة {ar} في {gn}", h1, f"هل جهاز {ar} لديك في {gn} متعطل؟ اتصل بنا واذكر منطقتك لنحدد موعد الزيارة.", "📍", gn, body, ld(br, h1, url, gn, items), others_foot())
 
 def _dist_box(slug):
     if slug not in areas.SLUGS:
@@ -378,6 +380,7 @@ def app_brand(a, b):
     br = BMAP[b]; bn = br[1]; col = (br[3], br[4])
     url = f"{BASE}/{slug}/{b}.html"
     title = f"صيانة {ar} {bn} في مصر {PHONE} | {SLOGAN}"
+    h1 = f"صيانة {ar} {bn} في مصر"
     desc = f"صيانة {ar} {bn} ({br[2]}) في كل المحافظات. اختر محافظتك أو اتصل {PHONE}."
     items, fq = faq(br, "محافظتك", ar)
     sib = [x for x in brands if x != b]; j = brands.index(b)
@@ -388,7 +391,7 @@ def app_brand(a, b):
             + fq
             + box(f"ماركات أخرى من {ar}", chips([(BMAP[x][1], f"{BASE}/{slug}/{x}.html") for x in near]))
             + box("روابط", f'<div class="chips"><a href="{BASE}/{slug}/">كل ماركات {ar}</a><a href="{BASE}/{b}/">كل خدمات صيانة {bn}</a></div>'))
-    return f"{slug}/{b}.html", url, page(title, desc, url, col, nav_for(), f"صيانة {ar} {bn}", title, f"فني متخصص لفحص وإصلاح {one} {bn} في منزلك. اختر محافظتك أو اتصل بنا.", icon, f"{ar} {bn}", body, ld(br, title, url, "مصر", items), others_foot())
+    return f"{slug}/{b}.html", url, page(title, desc, url, col, nav_for(), f"صيانة {ar} {bn}", h1, f"فني متخصص لفحص وإصلاح {one} {bn} في منزلك. اختر محافظتك أو اتصل بنا.", icon, f"{ar} {bn}", body, ld(br, h1, url, "مصر", items), others_foot())
 
 def app_brand_gov(a, b, gi):
     slug, ar, one, icon, brands, txt, faults = a
@@ -396,6 +399,7 @@ def app_brand_gov(a, b, gi):
     gs, gn, areas = g
     url = f"{BASE}/{slug}/{b}/{gs}.html"
     title = f"صيانة {ar} {bn} في {gn} {PHONE} | {SLOGAN}"
+    h1 = f"صيانة {ar} {bn} في {gn}"
     desc = f"صيانة {ar} {bn} في {gn}: نخدم {'، '.join(areas[:4])} وباقي المناطق. اتصل {PHONE}."
     items, fq = faq(br, gn, ar)
     near_g = [GOVS[(gi + k) % len(GOVS)] for k in range(1, 9)]
@@ -408,7 +412,7 @@ def app_brand_gov(a, b, gi):
             + box(f"صيانة {ar} {bn} في محافظات أخرى", chips([(n[1], f"{BASE}/{slug}/{b}/{n[0]}.html") for n in near_g]))
             + box(f"صيانة {ar} في {gn} لماركات أخرى", chips([(BMAP[x][1], f"{BASE}/{slug}/{x}/{gs}.html") for x in near_b]))
             + box("روابط", f'<div class="chips"><a href="{BASE}/{slug}/">كل ماركات {ar}</a><a href="{BASE}/{slug}/{b}.html">{ar} {bn} في كل المحافظات</a><a href="{BASE}/{b}/{gs}.html">كل أجهزة {bn} في {gn}</a></div>'))
-    return f"{slug}/{b}/{gs}.html", url, page(title, desc, url, col, nav_for(), f"{ar} {bn} · {gn}", title, f"هل {one} {bn} لديك في {gn} متعطلة؟ اتصل بنا واذكر منطقتك والعطل لنحدد موعد الزيارة.", icon, f"{ar} {bn} في {gn}", body, ld(br, title, url, gn, items), others_foot())
+    return f"{slug}/{b}/{gs}.html", url, page(title, desc, url, col, nav_for(), f"{ar} {bn} · {gn}", h1, f"هل {one} {bn} لديك في {gn} متعطلة؟ اتصل بنا واذكر منطقتك والعطل لنحدد موعد الزيارة.", icon, f"{ar} {bn} في {gn}", body, ld(br, h1, url, gn, items), others_foot())
 
 def write(path, s):
     p = os.path.join(OUT, path)
