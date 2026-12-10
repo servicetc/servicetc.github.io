@@ -9,6 +9,7 @@ import areas
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 BASE = "https://servicetc.github.io"
 PHONE = "01105078925"
+SLOGAN = "صيانة احترافية"
 
 BRANDS = [
     ("toshiba", "توشيبا", "Toshiba", "#d0021b", "#7a0010"),
@@ -318,7 +319,7 @@ def steps_box():
 def brand_home(b):
     br = BMAP[b]; ar = br[1]; col = (br[3], br[4])
     url = f"{BASE}/{b}/"
-    title = f"صيانة {ar} في مصر"
+    title = f"صيانة {ar} في مصر {PHONE} | {SLOGAN}"
     desc = f"صيانة أجهزة {ar} ({br[2]}) المنزلية في كل المحافظات. اتصل {PHONE}."
     apps = brand_apps(b)
     items, fq = faq(br, "محافظتك")
@@ -335,7 +336,7 @@ def brand_gov(b, gi):
     br = BMAP[b]; ar = br[1]; col = (br[3], br[4]); g = GOVS[gi]
     gs, gn, areas = g
     url = f"{BASE}/{b}/{gs}.html"
-    title = f"صيانة {ar} في {gn}"
+    title = f"صيانة {ar} في {gn} {PHONE} | {SLOGAN}"
     desc = f"صيانة أجهزة {ar} في {gn}: ثلاجات وغسالات وبوتاجازات وتكييفات. نخدم {'، '.join(areas[:4])}. اتصل {PHONE}."
     apps = brand_apps(b)
     items, fq = faq(br, gn)
@@ -376,7 +377,7 @@ def app_brand(a, b):
     slug, ar, one, icon, brands, txt, faults = a
     br = BMAP[b]; bn = br[1]; col = (br[3], br[4])
     url = f"{BASE}/{slug}/{b}.html"
-    title = f"صيانة {ar} {bn} في مصر"
+    title = f"صيانة {ar} {bn} في مصر {PHONE} | {SLOGAN}"
     desc = f"صيانة {ar} {bn} ({br[2]}) في كل المحافظات. اختر محافظتك أو اتصل {PHONE}."
     items, fq = faq(br, "محافظتك", ar)
     sib = [x for x in brands if x != b]; j = brands.index(b)
@@ -394,7 +395,7 @@ def app_brand_gov(a, b, gi):
     br = BMAP[b]; bn = br[1]; col = (br[3], br[4]); g = GOVS[gi]
     gs, gn, areas = g
     url = f"{BASE}/{slug}/{b}/{gs}.html"
-    title = f"صيانة {ar} {bn} في {gn}"
+    title = f"صيانة {ar} {bn} في {gn} {PHONE} | {SLOGAN}"
     desc = f"صيانة {ar} {bn} في {gn}: نخدم {'، '.join(areas[:4])} وباقي المناطق. اتصل {PHONE}."
     items, fq = faq(br, gn, ar)
     near_g = [GOVS[(gi + k) % len(GOVS)] for k in range(1, 9)]
