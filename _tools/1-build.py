@@ -435,9 +435,45 @@ def write(path, s):
     with open(p, "w", encoding="utf-8") as f:
         f.write(s)
 
+
+AREA_NAMES = {g[0]: g[1] for g in GOVS}
+AREA_NAMES.update({e[0]: e[1] for e in areas.EXTRA})
+AREA_NAMES.update({"banha": "بنها", "tanta": "طنطا", "mansoura": "المنصورة",
+                   "mahalla": "المحلة الكبرى", "kafr-dawar": "كفر الدوار", "kafr-zayat": "كفر الزيات"})
+APP_NAMES = {a[0]: a[1] for a in APPS}
+APP_NAMES.setdefault("dishwashers", "غسالات الأطباق")
+
+
+def content_page(p):
+    """Shell for a page that exists only because _content holds a fragment for it."""
+    seg = p[:-5].split("/")
+    if len(seg) == 2:
+        b, place = seg
+        app = None
+    else:
+        slug, b, place = seg[0], seg[1], seg[2]
+        app = APP_NAMES.get(slug, slug)
+    br = BMAP[b]; ar = br[1]; col = (br[3], br[4])
+    pn = AREA_NAMES.get(place, place)
+    url = f"{BASE}/{p}"
+    if app:
+        h1 = f"صيانة {app} {ar} في {pn}"
+        desc = f"صيانة {app} {ar} في {pn}: فحص وتحديد العطل قبل أي تغيير قطعة. اتصل {PHONE}."
+    else:
+        h1 = f"صيانة {ar} في {pn}"
+        desc = f"صيانة أجهزة {ar} في {pn}: فحص وتحديد العطل قبل تغيير أي قطعة. اتصل {PHONE}."
+    title = f"{h1} {PHONE} | {SLOGAN}"
+    items = faq(br, pn, app)[0]
+    body = f'<div class="sum"><b>باختصار:</b> فحص وإصلاح في {pn}، وتحديد العطل قبل أي تغيير قطعة. اتصل {PHONE}.</div>'
+    return p, url, page(title, desc, url, col, nav_for(), h1, h1,
+                        f"هل جهازك في {pn} متعطل؟ اتصل واذكر العطل لنحدد موعد الزيارة.",
+                        "📍", pn, body, ld(br, h1, url, pn, items), others_foot())
+
+
 def main():
     urls = [BASE + "/"]
     n = 0
+    emitted = set()
     here = os.path.dirname(os.path.abspath(__file__))
     cache = {}
 
@@ -461,6 +497,7 @@ def main():
     def emit(t):
         nonlocal n
         p, u, h = t
+        emitted.add(p)
         body = override(p)
         if body:
             h = apply_body(h, body)
@@ -481,6 +518,22 @@ def main():
         emit(t)
     for t in water_coolers.pages():
         emit(t)
+    cdir = os.path.join(here, "..", "_content")
+    if os.path.isdir(cdir):
+        for fn in sorted(os.listdir(cdir)):
+            if not fn.endswith(".json"):
+                continue
+            with open(os.path.join(cdir, fn), encoding="utf-8") as f:
+                keys = list(json.load(f).keys())
+            for p in sorted(keys):
+                if p in emitted:
+                    continue
+                segs = p[:-5].split("/")
+                bslug = segs[0] if len(segs) == 2 else (segs[1] if len(segs) > 2 else "")
+                if bslug not in BMAP:
+                    print("skip (unknown brand):", p)
+                    continue
+                emit(content_page(p))
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
     write("sitemap.xml", sm)
     print(n, "pages,", len(urls), "urls")
