@@ -36,10 +36,11 @@ AREAS["ain-sokhna"] = [tuple(x.split(":", 1)) for x in "ain-sokhna:العين ا
 AREAS["hurghada"] = [tuple(x.split(":", 1)) for x in "dahar:الدهار|sakkala:السقالة|kawther:الكوثر|sahl-hasheesh:سهل حشيش|makadi:مكادي|gouna:الجونة|sahara:صحارى|ahyaa:الأحياء".split("|")]
 EXTRA = [("north-coast", "الساحل الشمالي"), ("ain-sokhna", "السخنة"), ("hurghada", "الغردقة")]
 PLACES = None  # set in pages()
-SLUGS = ("fridges", "washing-machines", "ac", "cookers", "microwaves")
+SLUGS = ("fridges", "washing-machines", "ac", "cookers", "microwaves", "water-heaters")
 # district pages for these slugs exist only inside these governorates
 SLUG_GOVS = {"cookers": ("cairo", "giza", "alexandria"),
-             "microwaves": ("cairo", "giza", "alexandria")}
+             "microwaves": ("cairo", "giza", "alexandria"),
+             "water-heaters": ("cairo", "giza", "alexandria")}
 
 import zlib
 def H(*a): return zlib.crc32("|".join(map(str, a)).encode("utf-8"))
@@ -281,6 +282,65 @@ FAQS["microwaves"] = [
  ("كيف أحجز موعد الزيارة؟", "اتصل واذكر الماركة والعطل ومنطقتك."),
 ]
 
+# ---- water heaters: district content ----
+FAULT["water-heaters"] = [
+ ("السخان لا يسخن", "المياه بتفضل ساقعة، أو السخان شغال ومفيش تسخين خالص.",
+  "الترموستات أو عنصر التسخين أو مصدر الكهرباء، وفي سخان الغاز الشعلة أو وصول الغاز.",
+  "الفني بيبدأ بفحص مصدر الكهرباء أو الغاز، وبعدها الترموستات وعنصر التسخين، وبيحدد القطعة قبل أي تغيير."),
+ ("المياه تسخن ببطء", "المياه محتاجة وقت طويل للوصول للحرارة، والاستهلاك بقى أعلى من الأول.",
+  "ترسيبات كلسية على العنصر أو المبادل، أو ضعف في عنصر التسخين.",
+  "بيتفحص العنصر والمبادل والترسيبات، والتنضيف بيرجع الأداء في أغلب الحالات."),
+ ("السخان يفصل بسرعة", "بيسخن ثواني ويفصل، أو بيفصل ويكرر على فترات قصيرة.",
+  "الترموستات أو حساس الحرارة أو قاطع الكهرباء.",
+  "بتتقاس الحرارة الفعلية وتتفحص دائرة التحكم، وبيتحدد سبب الفصل قبل تغيير أي قطعة."),
+ ("تسريب مياه", "نقط أو تجميع مياه تحت السخان أو حوالين الوصلات.",
+  "جوان أو وصلة مرتخية أو تلف في الخزان.",
+  "بيتحدد مصدر التسريب بالفحص، ولو الخزان تالف بنقولك رأينا بصراحة قبل أي إصلاح."),
+ ("صوت غليان أو طقطقة", "صوت غليان أو طقطقة قوية أثناء التسخين.",
+  "ترسيبات كلسية على العنصر، أو ضغط مياه غير منتظم.",
+  "بيتنضف العنصر وتتفحص الترسيبات والضغط، وبيتقاس الصوت بعد التنضيف."),
+ ("المياه الساخنة تنفد بسرعة", "الحمام بيخلص بسرعة والاستخدام التاني بيبقى مياه ساقعة.",
+  "ترسيبات قللت السعة الفعلية، أو ترموستات مش مضبوط، أو سعة غير مناسبة للاستخدام.",
+  "بيتفحص الترسيب والترموستات وحجم الجهاز مقارنة بالاستخدام اليومي."),
+]
+CLIM["water-heaters"] = {
+ "metro": ["المياه في القاهرة والجيزة فيها أملاح، والترسيبات بتقلل كفاءة التسخين مع الوقت.",
+           "الشقق القديمة ساعات فيها توصيلات كهربا قديمة، وبنفحصها مع أي شكوى فصل متكرر."],
+ "coast": ["رطوبة الإسكندرية والساحل بتسرّع الصدأ في جسم السخان والوصلات المعدنية.",
+           "الملوحة بتزود الترسيبات جوه الخزان، وفحص الأنود بيفرق في عمر الجهاز."],
+ "delta": ["المياه في الدلتا بتختلف من مكان لمكان، والترسيبات بتظهر أسرع في بعض المناطق.",
+           "الاستخدام اليومي الكثيف بيحمّل العنصر، والفحص الدوري بيقلل الأعطال."],
+ "upper": ["حرارة الصيف العالية والتراب بيرسبوا على أجزاء السخان وبيأثروا على التبريد الداخلي.",
+           "تفاوت الكهرباء في الصعيد بيتعب لوحة التحكم والعنصر مع الوقت."],
+ "desert": ["التراب بيرسب على فتحات التهوية وبيقلل عمر الأجزاء الداخلية.",
+            "السخانات في الشقق اللي بتتقفل لفترات بتحتاج فحص قبل التشغيل من جديد."],
+}
+INTRO["water-heaters"] = [
+ "السخان جهاز بيشتغل طول السنة، وأي تغير في حرارة المياه أو ضغطها بيبان في الاستخدام اليومي.",
+ "أعطال السخان ليها أسباب مختلفة، من الترسيبات لحد الترموستات أو عنصر التسخين، والفحص بيحدد السبب قبل تغيير أي قطعة.",
+ "الفني بيفحص السخان في مكانه وبيقيس الحرارة والضغط قبل أي فك، وبيقولك التكلفة قبل التنفيذ.",
+ "ولو السخان بيفصل أو بيسرب، الفحص بدري بيمنع تلف أكبر في الجهاز وفي التوصيلات.",
+]
+FAQS["water-heaters"] = [
+ ("هل تصلحون السخان في البيت؟", "نعم، الفني بيفحص ويصلح السخان في مكانه، وبنحدد العطل قبل أي فك."),
+ ("ماذا أجهز قبل الاتصال؟", "نوع السخان (كهربا أو غاز) وسعته باللتر ونوع العطل ومنطقتك."),
+ ("المياه مش بتسخن، السبب إيه؟", "ممكن يكون الترموستات أو عنصر التسخين أو مصدر الكهرباء، والفحص بيحدد القطعة المسؤولة."),
+ ("السخان بيسخن ببطء، ينفع يتنضف؟", "في أغلب الحالات أيوه، الترسيبات الكلسية هي السبب والتنضيف بيرجع الأداء الطبيعي."),
+ ("تسريب مياه بسيط، أستنى؟", "لأ. التسريب بيكبر وبيأذي الوصلات، والأفضل فحصه بدري."),
+ ("هل تغيّرون عنصر التسخين؟", "بيتغير لو القياس أثبت تلفه، وبنقولك التكلفة قبل التنفيذ وبتقارنها بسعر جهاز جديد."),
+ ("السخان بيفصل لوحده، ده خطر؟", "الفصل المتكرر محتاج فحص للترموستات والحساس والكهربا، ومتحاولش تشغله مراراً وهو بيفصل."),
+ ("كيف أحجز موعد الزيارة؟", "اتصل واذكر نوع السخان والعطل ومنطقتك، وهنحدد أقرب موعد متاح."),
+]
+
+# slug spec for appliances that are not in APPS: districts only, no hub or brand pages
+LOCAL_APPS = {
+ "water-heaters": ("water-heaters", "سخانات", "السخان", "♨️",
+   ["اريستون", "زانوسي", "توشيبا", "شارب", "فريش", "يونيفرسال", "اوليمبيك", "كريازي", "هاس",
+    "تورنيدو", "بوش", "سيمنس", "إل جي", "وايت ويل", "يونيون إير", "ترين", "كلوجمان", "بريكو",
+    "جولدي", "إيديال", "بيكو", "ميديا", "هاير", "سان جورج", "أوشن", "فاجور", "تكنوجاز", "بيرج"],
+   "", None),
+}
+
 def pages(g):
     page, box, chips, cards, ld, nav_for, others_foot = (g[k] for k in ("page", "box", "chips", "cards", "ld", "nav_for", "others_foot"))
     GOVS, BMAP, AMAP, BASE, PHONE, HUBC, esc = (g[k] for k in ("GOVS", "BMAP", "AMAP", "BASE", "PHONE", "HUBC", "esc"))
@@ -301,6 +361,8 @@ def pages(g):
             for t, w, c, v in fl)
         return box(f"أشهر أعطال {ar} في {place}", parts)
     def brand_cards(slug, gs, brands, ar, place):
+        if slug in LOCAL_APPS and slug not in AMAP:
+            return None
         if slug in NOGOV and slug != "ac":
             return [(f"صيانة {ar} {BMAP[b][1]}", BMAP[b][2], f"{BASE}/{slug}/{b}.html") for b in brands]
         if gs in GOVSET and slug != "ac":
@@ -309,7 +371,7 @@ def pages(g):
             return [(f"صيانة {ar} {BMAP[b][1]}", BMAP[b][2], f"{BASE}/{b}/{gs}.html") for b in brands]
         return [(f"صيانة {ar} {BMAP[b][1]}", BMAP[b][2], f"{BASE}/{slug}/{b}.html") for b in brands]
     for slug in SLUGS:
-        a = AMAP[slug]
+        a = AMAP.get(slug) or LOCAL_APPS[slug]
         places = [p for p in PLACES if slug not in SLUG_GOVS or p[0] in SLUG_GOVS[slug]]
         _, ar, one, icon, brands, txt, _f = a
         for gs, gn in places:
@@ -327,10 +389,10 @@ def pages(g):
                     + box(f"مناطق صيانة {ar} في {gn}", chips([(n, f"{BASE}/{slug}/cities/{gs}/{s}.html") for s, n in ars]))
                     + faults_box(slug, ("gf", gs), gn, ar)
                     + box("خطوات الزيارة", cards([(t, d, None) for t, d in VISIT]))
-                    + box(f"ماركات {ar} التي نصلحها", cards(brand_cards(slug, gs, brands, ar, gn)))
+                    + (box(f"ماركات {ar} التي نصلحها", cards(brand_cards(slug, gs, brands, ar, gn))) if brand_cards(slug, gs, brands, ar, gn) is not None else box(f"ماركات {ar} التي نصلحها", '<div class="chips">' + "".join(f"<span>{esc(b)}</span>" for b in brands) + "</div>"))
                     + fq
                     + box("أماكن أخرى", chips([(n, f"{BASE}/{slug}/cities/{s}.html") for s, n in places if s != gs]))
-                    + box("روابط", f'<div class="chips"><a href="{BASE}/{slug}/">كل ماركات {ar}</a></div>'))
+                    + (box("روابط", f'<div class="chips"><a href="{BASE}/{slug}/">كل ماركات {ar}</a></div>') if slug in AMAP else ""))
             out.append((f"{slug}/cities/{gs}.html", url, page(title, desc, url, HUBC, nav_for(), f"{ar} · {gn}", title, intro_paras[0], icon, f"{ar} في {gn}", body, ld(None, title, url, gn, items), others_foot())))
             for ai, (s, n) in enumerate(ars):
                 aurl = f"{BASE}/{slug}/cities/{gs}/{s}.html"
@@ -346,9 +408,9 @@ def pages(g):
                          + box(f"صيانة {ar} في {n}", "<p>" + esc(" ".join(ip)) + "</p><p>" + esc(cl) + "</p><p>" + esc(f"{LOCAL[gs]} بنخدم {n} وكمان {near_txt}. اتصل على {PHONE} واذكر الماركة والعطل لنحدد موعد الزيارة.") + "</p>")
                          + faults_box(slug, ("af", gs, s), n, ar)
                          + box("خطوات الزيارة", cards([(t, d, None) for t, d in VISIT]))
-                         + box(f"ماركات {ar} التي نصلحها في {n}", cards(brand_cards(slug, gs, brands, ar, n)))
+                         + (box(f"ماركات {ar} التي نصلحها في {n}", cards(brand_cards(slug, gs, brands, ar, n))) if brand_cards(slug, gs, brands, ar, n) is not None else box(f"ماركات {ar} التي نصلحها في {n}", '<div class="chips">' + "".join(f"<span>{esc(b)}</span>" for b in brands) + "</div>"))
                          + afq
                          + box(f"مناطق قريبة في {gn}", chips([(f"صيانة {ar} في {m}", f"{BASE}/{slug}/cities/{gs}/{ms}.html") for ms, m in near]))
-                         + box("روابط", f'<div class="chips"><a href="{BASE}/{slug}/cities/{gs}.html">صيانة {ar} {gn}</a><a href="{BASE}/{slug}/">كل ماركات {ar}</a></div>'))
+                         + box("روابط", f'<div class="chips"><a href="{BASE}/{slug}/cities/{gs}.html">صيانة {ar} {gn}</a>' + (f'<a href="{BASE}/{slug}/">كل ماركات {ar}</a>' if slug in AMAP else "") + '</div>'))
                 out.append((f"{slug}/cities/{gs}/{s}.html", aurl, page(atitle, adesc, aurl, HUBC, nav_for(), f"{n} · {gn}", atitle, ip[0], icon, f"{ar} في {n}", abody, ld(None, atitle, aurl, f"{n}، {gn}", aitems), others_foot())))
     return out
