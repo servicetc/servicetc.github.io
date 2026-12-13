@@ -399,6 +399,24 @@ LOCAL_APPS["hoods"] = ("hoods", "شفاطات", "الشفاط", "🌬️",
     "فابر", "إليكا", "جورنجي", "بومباني"],
    "", None)
 
+# Approved brand lists per appliance, from her own instructions. A list here is the ceiling
+# for what a page may name; None means she never gave one, so no names are enumerated.
+# (arabic name, BMAP slug when a brand page exists)
+APPROVED = {
+ "hoods": [("إليكا", "elica"), ("تربو إير", None), ("بيست", None), ("نيف", None), ("جورنجي", None),
+           ("بومباني", "bompani"), ("فرانكي", "franke"), ("لوفرا", "lofra"), ("ألبا", "alba"),
+           ("هوفر", "hoover"), ("فريش", "fresh"), ("جليم جاز", "glemgas"), ("سميفر", "simfer"),
+           ("ايكوماتيك", "ecomatic"), ("بيورتي", None), ("كتشن لاين", None)],
+ "water-heaters": [("يونكرز", None), ("فايلنت", None), ("بومان", None), ("كلوج", None), ("فيتو", None),
+                   ("سيم", None), ("شتيبل", None), ("ثيرموفلو", None), ("كوينترا", None),
+                   ("أريستون", "ariston"), ("أوليمبيك", None), ("تكنو جاز", "technogas"), ("إنستا", None),
+                   ("ناردي", None), ("سيمسان", None), ("فلايون", None), ("طومسون", None),
+                   ("هيت فلو", None), ("أورا", None), ("ليفون", None), ("أتلانتيك", None), ("فيرولي", None)],
+ "cookers": [("لا جيرمانيا", None), ("تكنو جاز", "technogas"), ("آي كوك", None), ("ألبا", "alba"),
+             ("رويال جاز", None), ("هانز", None)],
+ "microwaves": None,
+}
+
 def pages(g):
     page, box, chips, cards, ld, nav_for, others_foot = (g[k] for k in ("page", "box", "chips", "cards", "ld", "nav_for", "others_foot"))
     GOVS, BMAP, AMAP, BASE, PHONE, HUBC, esc = (g[k] for k in ("GOVS", "BMAP", "AMAP", "BASE", "PHONE", "HUBC", "esc"))
@@ -412,6 +430,25 @@ def pages(g):
         q0 = (f"هل تغطون {place}؟", f"نعم، نستقبل طلبات الصيانة في {place}. اتصل على {PHONE} واذكر منطقتك والعطل.")
         items = [q0] + pool
         return items, box("أسئلة شائعة", "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in items))
+    def brand_block(slug, gs, brands, ar, place=None):
+        head = (f"ماركات {ar} التي نصلحها في {place}" if place else f"ماركات {ar} التي نصلحها")
+        if slug in APPROVED:
+            lst = APPROVED[slug]
+            if lst is None:
+                return box(head, "<p>" + esc(f"بنفحص الأنواع المتداولة في السوق المصري لـ{ar}، واذكر ماركتك على التليفون وهنقولك إذا كنا بنشتغل عليها. اتصل {PHONE}.") + "</p>")
+            parts = []
+            for name, bslug in lst:
+                if bslug and bslug in BMAP and slug in AMAP:
+                    href = (f"{BASE}/{slug}/{bslug}.html" if slug in NOGOV
+                            else f"{BASE}/{slug}/{bslug}/{gs}.html")
+                    parts.append(f'<a href="{href}">{esc(name)}</a>')
+                else:
+                    parts.append(f"<span>{esc(name)}</span>")
+            return box(head, '<div class="chips">' + "".join(parts) + "</div>")
+        bc = brand_cards(slug, gs, brands, ar, place or "")
+        if bc is None:
+            return box(head, '<div class="chips">' + "".join(f"<span>{esc(b)}</span>" for b in brands) + "</div>")
+        return box(head, cards(bc))
     def faults_box(slug, key, place, ar):
         fl = rot(FAULT[slug], key)
         parts = "".join(
@@ -447,7 +484,7 @@ def pages(g):
                     + box(f"مناطق صيانة {ar} في {gn}", chips([(n, f"{BASE}/{slug}/cities/{gs}/{s}.html") for s, n in ars]))
                     + faults_box(slug, ("gf", gs), gn, ar)
                     + box("خطوات الزيارة", cards([(t, d, None) for t, d in VISIT]))
-                    + (box(f"ماركات {ar} التي نصلحها", cards(brand_cards(slug, gs, brands, ar, gn))) if brand_cards(slug, gs, brands, ar, gn) is not None else box(f"ماركات {ar} التي نصلحها", '<div class="chips">' + "".join(f"<span>{esc(b)}</span>" for b in brands) + "</div>"))
+                    + brand_block(slug, gs, brands, ar)
                     + fq
                     + box("أماكن أخرى", chips([(n, f"{BASE}/{slug}/cities/{s}.html") for s, n in places if s != gs]))
                     + (box("روابط", f'<div class="chips"><a href="{BASE}/{slug}/">كل ماركات {ar}</a></div>') if slug in AMAP else ""))
@@ -466,7 +503,7 @@ def pages(g):
                          + box(f"صيانة {ar} في {n}", "<p>" + esc(" ".join(ip)) + "</p><p>" + esc(cl) + "</p><p>" + esc(f"{LOCAL[gs]} بنخدم {n} وكمان {near_txt}. اتصل على {PHONE} واذكر الماركة والعطل لنحدد موعد الزيارة.") + "</p>")
                          + faults_box(slug, ("af", gs, s), n, ar)
                          + box("خطوات الزيارة", cards([(t, d, None) for t, d in VISIT]))
-                         + (box(f"ماركات {ar} التي نصلحها في {n}", cards(brand_cards(slug, gs, brands, ar, n))) if brand_cards(slug, gs, brands, ar, n) is not None else box(f"ماركات {ar} التي نصلحها في {n}", '<div class="chips">' + "".join(f"<span>{esc(b)}</span>" for b in brands) + "</div>"))
+                         + brand_block(slug, gs, brands, ar, n)
                          + afq
                          + box(f"مناطق قريبة في {gn}", chips([(f"صيانة {ar} في {m}", f"{BASE}/{slug}/cities/{gs}/{ms}.html") for ms, m in near]))
                          + box("روابط", f'<div class="chips"><a href="{BASE}/{slug}/cities/{gs}.html">صيانة {ar} {gn}</a>' + (f'<a href="{BASE}/{slug}/">كل ماركات {ar}</a>' if slug in AMAP else "") + '</div>'))
