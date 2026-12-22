@@ -304,6 +304,7 @@ def others_foot(cur_brand=None):
 
 def nav_for(brand=None):
     n = [("الرئيسية", BASE + "/")] + [(a[1], f"{BASE}/{a[0]}/") for a in APPS]
+    n.append(("غسالات الأطباق", f"{BASE}/dishwashers/"))
     return n
 
 OTHER_APPS = [
@@ -470,6 +471,25 @@ def content_page(p):
                         "📍", pn, body, ld(br, h1, url, pn, items), others_foot())
 
 
+def section_hub(slug, name, keys, icon="🍽️"):
+    url = f"{BASE}/{slug}/"
+    title = f"صيانة {name} في مصر {PHONE} | {SLOGAN}"
+    desc = f"صيانة {name} داخل المنزل: فحص وتحديد العطل قبل تغيير أي قطعة. اختر منطقتك. اتصل {PHONE}."
+    items = []
+    for k in sorted(keys):
+        parts = k[:-5].split("/")
+        place = parts[-1]
+        pn = AREA_NAMES.get(place, place)
+        items.append((pn, f"{BASE}/{k}"))
+    body = (box("مناطق الخدمة", chips(items))
+            + box("إيه اللي بنشتغل عليه", "<p>مشاكل التصريف والتسخين والرش وعدم بدء الدورة، مع تحديد السبب قبل تغيير أي قطعة.</p>")
+            + box("إزاي بنشتغل", f"<p>اتصل على {PHONE} واذكر المنطقة والعطل، ونحدد معاد الزيارة.</p>"))
+    return f"{slug}/index.html", url, page(title, desc, url, ("#0b5394", "#06315a"), nav_for(), name,
+                                          f"صيانة {name} في كل مصر",
+                                          "هل جهازك متعطل؟ اتصل واذكر العطل والمنطقة.",
+                                          icon, name, body)
+
+
 def main():
     urls = [BASE + "/"]
     n = 0
@@ -534,6 +554,12 @@ def main():
                     print("skip (unknown brand):", p)
                     continue
                 emit(content_page(p))
+    dj = os.path.join(cdir, "dishwashers.json")
+    if os.path.isfile(dj):
+        with open(dj, encoding="utf-8") as f:
+            dkeys = list(json.load(f).keys())
+        emit(section_hub("dishwashers", "غسالات الأطباق", dkeys))
+
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
     write("sitemap.xml", sm)
     print(n, "pages,", len(urls), "urls")
