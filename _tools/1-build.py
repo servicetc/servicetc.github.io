@@ -4,6 +4,7 @@ import os, sys, json, html
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import water_coolers
+import heaters
 import areas
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
@@ -537,6 +538,8 @@ def main():
     for t in areas.pages(globals()):
         emit(t)
     for t in water_coolers.pages():
+        emit(t)
+    for t in heaters.pages(globals()):
         emit(t)
     cdir = os.path.join(here, "..", "_content")
     if os.path.isdir(cdir):
