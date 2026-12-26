@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Static site generator: one site per brand, one page per governorate.
-import os, sys, json, html
+import os, sys, json, html, re
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import water_coolers
@@ -419,6 +419,27 @@ def app_brand_gov(a, b, gi):
             + box("روابط", f'<div class="chips"><a href="{BASE}/{slug}/">كل ماركات {ar}</a><a href="{BASE}/{slug}/{b}.html">{ar} {bn} في كل المحافظات</a><a href="{BASE}/{b}/{gs}.html">كل أجهزة {bn} في {gn}</a></div>'))
     return f"{slug}/{b}/{gs}.html", url, page(title, desc, url, col, nav_for(), f"{ar} {bn} · {gn}", h1, f"هل {one} {bn} لديك في {gn} متعطلة؟ اتصل بنا واذكر منطقتك والعطل لنحدد موعد الزيارة.", icon, f"{ar} {bn} في {gn}", body, ld(br, h1, url, gn, items), others_foot())
 
+# META_OVERRIDE: per-path title/description/h1 overrides from _content/meta.json
+META_OVERRIDE = {}
+_mo = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_content", "meta.json")
+if os.path.isfile(_mo):
+    with open(_mo, encoding="utf-8") as _f:
+        META_OVERRIDE = json.load(_f)
+
+
+def apply_meta(h, p):
+    m = META_OVERRIDE.get(p)
+    if not m:
+        return h
+    if m.get("title"):
+        h = re.sub(r"<title>.*?</title>", lambda _x: "<title>" + esc(m["title"]) + "</title>", h, count=1, flags=re.S)
+    if m.get("desc"):
+        h = re.sub(r'<meta name="description" content="[^"]*">', lambda _x: '<meta name="description" content="' + esc(m["desc"]) + '">', h, count=1)
+    if m.get("h1"):
+        h = re.sub(r"<h1>.*?</h1>", lambda _x: "<h1>" + esc(m["h1"]) + "</h1>", h, count=1, flags=re.S)
+    return h
+
+
 BODY_OPEN = '<main id="more"><div class="wrap">\n'
 BODY_CLOSE = '\n<div class="cl">'
 
@@ -522,6 +543,7 @@ def main():
         body = override(p)
         if body:
             h = apply_body(h, body)
+        h = apply_meta(h, p)
         write(p, h); urls.append(u); n += 1
     for b in BRANDS:
         emit(brand_home(b[0]))
