@@ -437,6 +437,10 @@ def apply_meta(h, p):
         h = re.sub(r'<meta name="description" content="[^"]*">', lambda _x: '<meta name="description" content="' + esc(m["desc"]) + '">', h, count=1)
     if m.get("h1"):
         h = re.sub(r"<h1>.*?</h1>", lambda _x: "<h1>" + esc(m["h1"]) + "</h1>", h, count=1, flags=re.S)
+    if m.get("canonical"):
+        h = re.sub(r'<link rel="canonical" href="[^"]*">', lambda _x: '<link rel="canonical" href="' + esc(m["canonical"]) + '">', h, count=1)
+    if m.get("noindex") and '<meta name="robots"' not in h:
+        h = h.replace("</head>", '<meta name="robots" content="noindex, follow">\n</head>', 1)
     return h
 
 
@@ -585,6 +589,12 @@ def main():
             dkeys = list(json.load(f).keys())
         emit(section_hub("dishwashers", "غسالات الأطباق", dkeys))
 
+    _ex = set()
+    _exp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_content", "sitemap-exclude.json")
+    if os.path.isfile(_exp):
+        with open(_exp, encoding="utf-8") as _f:
+            _ex = set(json.load(_f))
+    urls = [u for u in urls if u not in _ex]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
     write("sitemap.xml", sm)
     print(n, "pages,", len(urls), "urls")
