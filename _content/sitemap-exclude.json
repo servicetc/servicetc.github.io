@@ -1,17 +1,17 @@
-[
-"https://servicetc.github.io/electrostar/assiut.html",
-"https://servicetc.github.io/alaska/assiut.html",
-"https://servicetc.github.io/beko/assiut.html",
-"https://servicetc.github.io/bosch/assiut.html",
-"https://servicetc.github.io/goldi/assiut.html",
-"https://servicetc.github.io/hitachi/assiut.html",
-"https://servicetc.github.io/lg/assiut.html",
-"https://servicetc.github.io/samsung/assiut.html",
-"https://servicetc.github.io/ariston/assiut.html",
-"https://servicetc.github.io/fresh/assiut.html",
-"https://servicetc.github.io/sharp/assiut.html",
-"https://servicetc.github.io/tornado/assiut.html",
-"https://servicetc.github.io/whitewhale/assiut.html",
-"https://servicetc.github.io/whitepoint/assiut.html",
-"https://servicetc.github.io/zanussi/assiut.html"
-]
+{
+"https://servicetc.github.io/electrostar/assiut.html": 1,
+"https://servicetc.github.io/alaska/assiut.html": 1,
+"https://servicetc.github.io/beko/assiut.html": 1,
+"https://servicetc.github.io/bosch/assiut.html": 1,
+"https://servicetc.github.io/goldi/assiut.html": 1,
+"https://servicetc.github.io/hitachi/assiut.html": 1,
+"https://servicetc.github.io/lg/assiut.html": 1,
+"https://servicetc.github.io/samsung/assiut.html": 1,
+"https://servicetc.github.io/ariston/assiut.html": 1,
+"https://servicetc.github.io/fresh/assiut.html": 1,
+"https://servicetc.github.io/sharp/assiut.html": 1,
+"https://servicetc.github.io/tornado/assiut.html": 1,
+"https://servicetc.github.io/whitewhale/assiut.html": 1,
+"https://servicetc.github.io/whitepoint/assiut.html": 1,
+"https://servicetc.github.io/zanussi/assiut.html": 1
+}
