@@ -66,7 +66,7 @@ BRANDS = [
     ("haier", "هاير", "Haier", "#0b5394", "#06315a"),
     ("panasonic", "باناسونيك", "Panasonic", "#0b4ea2", "#062a5c"),
     ("electrolux", "اليكترولوكس", "Electrolux", "#041e42", "#02112a"),
-    ("dihai", "ديهاي", "Dihai", "#0f766e", "#08433e"),
+    ("dihai", "دايو", "Daewoo", "#0f766e", "#08433e"),
     ("ecomatic", "ايكوماتيك", "Ecomatic", "#1b5e20", "#0d3311"),
     ("ichef", "اي شيف", "iChef", "#b8232f", "#66131a"),
     ("smalfik", "سمالفيك", "Smalfik", "#0b5394", "#06315a"),
