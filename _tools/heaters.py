@@ -23,6 +23,19 @@ HEATER_BRANDS = [
 GOVS = [("cairo", "القاهرة"), ("giza", "الجيزة"), ("alexandria", "الإسكندرية")]
 SLUG, AR, ICON = "water-heaters", "سخانات", "♨️"
 
+# Content-gated brand pages: a heater brand page is emitted only when _content/heaters.json
+# holds a written piece for that brand and governorate. No empty template pages (30 Dec ruling).
+# HEATER_BRANDS_LIVE=True still forces every brand on, for a deliberate full build.
+import os, json
+_HB = set()
+_hp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_content", "heaters.json")
+if os.path.isfile(_hp):
+    with open(_hp, encoding="utf-8") as _f:
+        for _k in json.load(_f):
+            _s = _k[:-5].split("/")
+            if len(_s) == 3 and _s[0] == SLUG:
+                _HB.add((_s[1], _s[2]))
+
 
 def label(name, alias):
     return f"{name} ({alias})" if alias else name
@@ -33,9 +46,11 @@ def pages(g):
         ("page", "box", "chips", "cards", "ld", "nav_for", "others_foot"))
     BASE, PHONE, esc, HUBC = g["BASE"], g["PHONE"], g["esc"], g["HUBC"]
     out = []
-    for name, alias, bslug in (HEATER_BRANDS if HEATER_BRANDS_LIVE else []):
+    for name, alias, bslug in (HEATER_BRANDS if HEATER_BRANDS_LIVE else [b for b in HEATER_BRANDS if any((b[2], g) in _HB for g, _ in GOVS)]):
         disp = label(name, alias)
         for gs, gn in GOVS:
+            if not HEATER_BRANDS_LIVE and (bslug, gs) not in _HB:
+                continue
             ip = [areas.pick(areas.INTRO[SLUG], gs, bslug, SLUG, 1),
                   areas.pick(areas.INTRO[SLUG], gs, bslug, SLUG, 2)]
             if ip[0] == ip[1]:
