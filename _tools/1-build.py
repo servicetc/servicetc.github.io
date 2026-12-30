@@ -106,6 +106,14 @@ GOVS = [
 
 def S(s): return s.split()
 BMAP = {b[0]: b for b in BRANDS}
+
+# brands that exist only as pages built from a _content fragment (no template tree, no sitemap churn)
+_extra_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_content", "brands-extra.json")
+if os.path.isfile(_extra_p):
+    with open(_extra_p, encoding="utf-8") as _f:
+        for _s, _v in json.load(_f).items():
+            if _s not in BMAP:
+                BMAP[_s] = (_s, _v.get("ar", _s), _v.get("latin", _s), _v.get("c1", "#0d4f8b"), _v.get("c2", "#082f55"))
 GMAP = {g[0]: g for g in GOVS}
 
 FR = S("toshiba kiriazi fresh unionair alaska electrostar whitepoint beko lg samsung bosch hitachi siemens ariston ideal zanussi hoover midea sharp westinghouse goldi aeg kelvinator whirlpool whitewhale hisense general-electric universal tornado smeg candy haier panasonic electrolux dihai")
