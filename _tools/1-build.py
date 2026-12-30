@@ -524,6 +524,15 @@ def main():
     cache = {}
 
     def override(p):
+        if "/cities/" in p:
+            dp = os.path.join(here, "..", "_content", "districts.json")
+            if os.path.isfile(dp):
+                if "__districts__" not in cache:
+                    with open(dp, encoding="utf-8") as f:
+                        cache["__districts__"] = json.load(f)
+                db = cache["__districts__"].get(p)
+                if db is not None:
+                    return db
         brand = p.split("/")[0]
         if brand not in cache:
             jp = os.path.join(here, "..", "_content", brand + ".json")
