@@ -45,10 +45,27 @@ BRANDS = [
     ("touch", "تاتش", "Touch", "#7b1fa2", "#45115c",
      "تاتش من الماركات الحديثة في السوق، موديلاتها فيها شاشات وتحكم باللمس وتصميمات مختلفة عن التقليدي.",
      "أكثر ما يصلنا في مبردات تاتش: أعطال شاشة التحكم والحساسات، ومشاكل السخان والتبريد."),
+    ("purity", "بيورتي", "Purity", "#0097a7", "#00565f",
+     "بيورتي ماركة مبردات مياه بتركيز على الفلاتر ومعالجة المياه، وموديلاتها منتشرة في المساجد والمكاتب والمحلات اللي بيشرب منها ناس كتير.",
+     "أكثر ما يصلنا في مبردات بيورتي: انسداد الفلتر وضعف التدفق، وترسبات في الخزان، وضعف التبريد مع الاستخدام المتواصل."),
     ("grand", "جراند", "Grand", "#c2410c", "#6b2407",
      "جراند ماركة منتشرة في السوق المصري وليها موديلات مبردات مياه بتصميمات عملية.",
      "أكثر ما يصلنا في مبردات جراند: مية بتنقط من الحنفيات، وضعف التبريد، وأعطال المياه السخنة."),
 ]
+
+
+# governorates added for the brand-article batch: emit only what has a written piece
+# (no empty template pages). Pieces live in _content/water-coolers.json.
+import os
+_PIECES = set()
+_pj = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_content", "water-coolers.json")
+if os.path.isfile(_pj):
+    with open(_pj, encoding="utf-8") as _f:
+        for _k in json.load(_f):
+            _s = _k[:-5].split("/")
+            if len(_s) == 3 and _s[0] == ROOT:
+                _PIECES.add((_s[1], _s[2]))
+PIECES_ONLY = {"assiut", "beni-suef"}
 
 # slug, name, [(area slug, area name)], article paragraphs
 GOVS = [
@@ -90,6 +107,12 @@ GOVS = [
       ("sahl-hasheesh", "سهل حشيش"), ("makadi", "مكادي باي"), ("soma-bay", "سوما باي")],
      ["الغردقة جوها حار معظم السنة، فمبرد المياه فيها شغال باستمرار في البيوت والفنادق ومراكز الغطس والمكاتب. الحرارة العالية والتراب بيزودوا المجهود على الكمبروسر والمروحة، وأشهر الأعطال هناك: ضعف التبريد في عز الحر، مية بتنقط من الحنفيات، ورواسب الخزان.",
       "بنخدم الغردقة من الدهار والسقالة لحد الجونة وسوما باي. الزيارة بتشمل فحص دائرة التبريد والكمبروسر والسخان والترموستات والحنفيات، وتنظيف وتعقيم الخزان، وتحديد سبب العطل قبل أي إصلاح."]),
+    ("assiut", "أسيوط", [],
+     ["مبردات المياه في أسيوط بتشتغل في البيت والمسجد والمحل والمكتب، والاستخدام فيها بيتكثف في الصيف مع حرارة الجو ومية الشبكة اللي فيها أملاح. الأعطال اللي بتتكرر عندنا في المحافظة: ضعف التبريد، وترسبات في الخزان، ومية بتنقط من الحنفيات، والمياه السخنة بتقف.",
+      "الفني بيوصل لحد باب البيت في أسيوط ومراكزها، وبيفحص المبرد بالكامل قبل أي إصلاح: الكهرباء والسخان والترموستات والكمبروسر والحنفيات والخزان. لو المبرد محتاج تنظيف وتعقيم للخزان والمواسير بنعمله في نفس الزيارة."]),
+    ("beni-suef", "بني سويف", [],
+     ["مبردات المياه في بني سويف موجودة في البيوت والمكاتب والمحلات والمدارس، والاستخدام بيزيد في الصيف. الأعطال اللي بتتكرر: ضعف التبريد، وتوقف المياه السخنة، ومية بتنقط من الحنفيات أو من وصلة القارورة، وترسبات في الخزان مع مية الشبكة.",
+      "الفني بيغطي بني سويف ومراكزها، وبيفحص الدائرة الكهربائية والسخان والترموستات والكمبروسر والحنفيات، ويحدد سبب العطل قبل أي إصلاح. المبرد اللي محتاج تنظيف وتعقيم للخزان بيتعمل في الزيارة نفسها."]),
 ]
 
 FAULTS = [
@@ -285,15 +308,17 @@ def gov(gi):
     g = GOVS[gi]; gs, gn, areas, art = g
     url = f"{BASE}/{ROOT}/{gs}/"
     title = f"صيانة مبردات المياه في {gn}"
-    desc = f"صيانة مبردات المياه في {gn} لكل الماركات: نخدم {'، '.join(a[1] for a in areas[:4])} وباقي المناطق. اتصل {PHONE}."
+    desc = (f"صيانة مبردات المياه في {gn} لكل الماركات: نخدم {'، '.join(a[1] for a in areas[:4])} وباقي المناطق. اتصل {PHONE}." if areas
+            else f"صيانة مبردات المياه في {gn} لكل الماركات: فحص وإصلاح داخل المنزل. اتصل {PHONE}.")
     items, fq = faq(gn)
+    _bl = [b for b in BRANDS if (gs, b[0]) in _PIECES] if gs in PIECES_ONLY else BRANDS
     body = (f'<div class="sum"><b>باختصار:</b> نوفر فنياً لفحص وإصلاح مبردات المياه في {gn} وكل مناطقها. اتصل واذكر منطقتك والعطل.</div>'
             + box(f"صيانة مبردات المياه في {gn}", paras(art))
             + box("أشهر الأعطال التي نصلحها", cards([(t, d, None) for t, d in FAULTS]))
-            + box(f"مناطق الخدمة في {gn}", cards([(a[1], f"صيانة مبردات المياه في {a[1]}",
-                  f"{BASE}/{ROOT}/{gs}/{a[0]}/") for a in areas]))
+            + (box(f"مناطق الخدمة في {gn}", cards([(a[1], f"صيانة مبردات المياه في {a[1]}",
+                  f"{BASE}/{ROOT}/{gs}/{a[0]}/") for a in areas])) if areas else "")
             + box(f"ماركات مبردات المياه في {gn}", cards([(f"صيانة {b[1]} في {gn}", b[2],
-                  f"{BASE}/{ROOT}/{gs}/{b[0]}.html") for b in BRANDS]))
+                  f"{BASE}/{ROOT}/{gs}/{b[0]}.html") for b in _bl]))
             + box("ماذا تشمل الزيارة", cards([(t, d, None) for t, d in VISIT]))
             + steps_box() + fq
             + box("محافظات أخرى", chips([(x[1], f"{BASE}/{ROOT}/{x[0]}/") for x in GOVS if x[0] != gs])))
@@ -325,16 +350,17 @@ def brand_gov(gi, b):
     g = GOVS[gi]; gs, gn, areas, art = g
     url = f"{BASE}/{ROOT}/{gs}/{b[0]}.html"
     title = f"صيانة {b[1]} مبردات المياه في {gn}"
-    desc = f"صيانة مبردات المياه {b[1]} ({b[2]}) في {gn}: فحص وإصلاح داخل المنزل في {'، '.join(a[1] for a in areas[:4])} وباقي المناطق. اتصل {PHONE}."
+    desc = (f"صيانة مبردات المياه {b[1]} ({b[2]}) في {gn}: فحص وإصلاح داخل المنزل في {'، '.join(a[1] for a in areas[:4])} وباقي المناطق. اتصل {PHONE}." if areas
+            else f"صيانة مبردات المياه {b[1]} ({b[2]}) في {gn}: فحص وإصلاح داخل المنزل. اتصل {PHONE}.")
     items, fq = faq(gn, b[1])
     body = (f'<div class="sum"><b>باختصار:</b> فني متخصص في مبردات المياه {b[1]} في {gn} وكل مناطقها. العطل يتحدد بالفحص قبل أي إصلاح.</div>'
             + box(f"عن مبردات {b[1]}", paras([b[5], b[6],
                 f"الزيارة بتشمل فحص الدائرة الكهربائية والسخان والترموستات والكمبروسر والخزان والحنفيات، وتحديد سبب العطل قبل تغيير أي قطعة. لو المبرد محتاج تنظيف وتعقيم للخزان بنعمله في نفس الزيارة."]))
             + box("أشهر الأعطال التي نصلحها", cards([(t, d, None) for t, d in FAULTS]))
-            + box(f"مناطق الخدمة في {gn}", chips([(a[1], f"{BASE}/{ROOT}/{gs}/{a[0]}/{b[0]}.html") for a in areas]))
+            + (box(f"مناطق الخدمة في {gn}", chips([(a[1], f"{BASE}/{ROOT}/{gs}/{a[0]}/{b[0]}.html") for a in areas])) if areas else "")
             + box("ماذا تشمل الزيارة", cards([(t, d, None) for t, d in VISIT]))
             + steps_box() + fq
-            + box(f"ماركات أخرى في {gn}", chips([(x[1], f"{BASE}/{ROOT}/{gs}/{x[0]}.html") for x in BRANDS if x[0] != b[0]][:8]))
+            + box(f"ماركات أخرى في {gn}", chips([(x[1], f"{BASE}/{ROOT}/{gs}/{x[0]}.html") for x in ([y for y in BRANDS if (gs, y[0]) in _PIECES] if gs in PIECES_ONLY else BRANDS) if x[0] != b[0]][:8]))
             + box("روابط", f'<div class="chips"><a href="{BASE}/{ROOT}/">صيانة مبردات المياه</a><a href="{BASE}/{ROOT}/{gs}/">كل مناطق {gn}</a>' + "".join(
                   f'<a href="{BASE}/{ROOT}/{x[0]}/{b[0]}.html">{b[1]} في {x[1]}</a>' for x in GOVS if x[0] != gs) + '</div>'))
     return f"{ROOT}/{gs}/{b[0]}.html", url, page(title, desc, url, (b[3], b[4]), f"{b[1]} · {gn}",
@@ -368,10 +394,12 @@ def brand_area(gi, ai, b):
 def pages():
     out = [home()]
     for gi in range(len(GOVS)):
+        gs = GOVS[gi][0]
         out.append(gov(gi))
         for ai in range(len(GOVS[gi][2])):
             out.append(area(gi, ai))
-        for b in BRANDS:
+        _bl = [b for b in BRANDS if (gs, b[0]) in _PIECES] if gs in PIECES_ONLY else BRANDS
+        for b in _bl:
             out.append(brand_gov(gi, b))
             for ai in range(len(GOVS[gi][2])):
                 out.append(brand_area(gi, ai, b))
