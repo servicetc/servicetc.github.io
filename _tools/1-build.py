@@ -435,6 +435,38 @@ if os.path.isfile(_mo):
         META_OVERRIDE = json.load(_f)
 
 
+
+# --- flat/nested pairing -------------------------------------------------
+# A flat /<brand>/<gov>.html is a thin clone of the nested appliance page. When a
+# written piece exists for the nested page, the flat twin is pointed at it and
+# deindexed here, so a batch cannot forget the pairing.
+NEST_TREES = ("fridges", "washing-machines", "cookers", "ac")
+_ckey_cache = {}
+
+
+def _content_keys(tree):
+    if tree not in _ckey_cache:
+        jp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_content", tree + ".json")
+        ks = set()
+        if os.path.isfile(jp):
+            with open(jp, encoding="utf-8") as f:
+                ks = set(json.load(f).keys())
+        _ckey_cache[tree] = ks
+    return _ckey_cache[tree]
+
+
+def nested_for(p):
+    """p is <brand>/<gov>.html; return the nested path if a written piece exists for it."""
+    seg = p[:-5].split("/")
+    if len(seg) != 2:
+        return None
+    b, gov = seg
+    for t in NEST_TREES:
+        k = "%s/%s/%s.html" % (t, b, gov)
+        if k in _content_keys(t):
+            return k
+    return None
+
 def apply_meta(h, p):
     m = META_OVERRIDE.get(p)
     if not m:
@@ -565,7 +597,17 @@ def main():
         if body:
             h = apply_body(h, body)
         h = apply_meta(h, p)
-        write(p, h); urls.append(u); n += 1
+        np_ = nested_for(p)
+        if np_:
+            nu = f"{BASE}/{np_}"
+            h = re.sub(r'<link rel="canonical" href="[^"]*">', lambda _x: '<link rel="canonical" href="' + nu + '">', h, count=1)
+            if '<meta name="robots"' not in h:
+                h = h.replace("</head>", '<meta name="robots" content="noindex, follow">\n</head>', 1)
+            u = None
+        write(p, h)
+        if u:
+            urls.append(u)
+        n += 1
     for b in BRANDS:
         emit(brand_home(b[0]))
         for gi in range(len(GOVS)):
