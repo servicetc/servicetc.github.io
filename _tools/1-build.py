@@ -118,7 +118,7 @@ GMAP = {g[0]: g for g in GOVS}
 
 FR = S("toshiba kiriazi fresh unionair alaska electrostar whitepoint beko lg samsung bosch hitachi siemens ariston ideal zanussi hoover midea sharp westinghouse goldi aeg kelvinator whirlpool whitewhale hisense general-electric universal tornado smeg candy haier panasonic electrolux dihai")
 WM = S("toshiba kiriazi fresh unionair alaska electrostar whitepoint beko lg samsung bosch hitachi siemens ariston ideal zanussi hoover midea sharp westinghouse aeg whirlpool whitewhale hisense general-electric universal tornado smeg candy haier panasonic electrolux dihai")
-CK = S("kiriazi fresh unionair alaska whitepoint beko bosch siemens smeg ariston ideal zanussi midea goldi aeg whirlpool whitewhale universal tornado power grand bergen koldair simfer glemgas alba franke bompani technogas magicchef mrchef icook lofra teka general-electric westinghouse")
+CK = S("kiriazi fresh unionair alaska whitepoint beko bosch siemens smeg ariston ideal zanussi midea goldi aeg whirlpool whitewhale universal tornado power grand bergen koldair simfer glemgas alba franke bompani technogas magicchef mrchef icook lofra teka general-electric westinghouse lagermania royal-gas hans")
 
 # slug, hub name, singular, icon, brands, hero text, faults [(title, text)]
 APPS = [
@@ -152,6 +152,8 @@ AC = S("carrier gree york midea sharp lg samsung toshiba fresh unionair tornado 
 OV = S("bosch siemens ariston zanussi beko aeg smeg teka franke bompani simfer glemgas technogas lofra whirlpool fresh unionair kiriazi whitepoint ideal goldi electrostar")
 MW = S("lg samsung sharp toshiba midea bosch siemens beko fresh unionair kiriazi tornado zanussi hitachi whirlpool aeg smeg teka hisense ariston electrostar whitepoint magicchef general-electric")
 NOGOV = {"ac", "ovens", "microwaves"}
+# brands whose appliance pages exist only where a written piece does (no empty templates)
+CONTENT_GATED = {"lagermania", "royal-gas", "hans"}
 APPS += [
  ("ac", "تكييفات", "التكييف", "❄️", AC,
   "فحص وصيانة وإصلاح التكييفات داخل المنزل، مع تحديد العطل قبل أي تغيير.",
@@ -388,6 +390,10 @@ def hub(a):
     body += box("أسئلة شائعة", "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a_)}</p></details>" for q, a_ in items))
     return f"{slug}/index.html", url, page(title, desc, url, HUBC, nav_for(), f"صيانة {ar} في كل مصر", title, txt, icon, f"صيانة {ar}", body, ld(None, title, url, "مصر", items), others_foot())
 
+def _has_content(tree, b, gov):
+    return ("%s/%s/%s.html" % (tree, b, gov)) in _content_keys(tree)
+
+
 def app_brand(a, b):
     slug, ar, one, icon, brands, txt, faults = a
     br = BMAP[b]; bn = br[1]; col = (br[3], br[4])
@@ -400,7 +406,7 @@ def app_brand(a, b):
     near = [sib[(j + k) % len(sib)] for k in range(min(8, len(sib)))]
     body = (f'<div class="sum"><b>باختصار:</b> {esc(txt)} متخصصون في {one} {bn} في 27 محافظة.</div>'
             + box(f"أشهر أعطال {ar} {bn}", cards([(t, d, None) for t, d in faults]))
-            + box(f"اختر محافظتك", chips([(g[1], (f"{BASE}/{slug}/{b}/{g[0]}.html" if slug not in NOGOV else f"{BASE}/{b}/{g[0]}.html")) for g in GOVS]))
+            + box(f"اختر محافظتك", chips([(g[1], (f"{BASE}/{slug}/{b}/{g[0]}.html" if slug not in NOGOV else f"{BASE}/{b}/{g[0]}.html")) for g in (GOVS if b not in CONTENT_GATED else [x for x in GOVS if _has_content(slug, b, x[0])])]))
             + fq
             + box(f"ماركات أخرى من {ar}", chips([(BMAP[x][1], f"{BASE}/{slug}/{x}.html") for x in near]))
             + box("روابط", f'<div class="chips"><a href="{BASE}/{slug}/">كل ماركات {ar}</a><a href="{BASE}/{b}/">كل خدمات صيانة {bn}</a></div>'))
@@ -619,6 +625,8 @@ def main():
         for b in a[4]:
             emit(app_brand(a, b))
             for gi in (range(len(GOVS)) if a[0] not in NOGOV else []):
+                if b in CONTENT_GATED and not _has_content(a[0], b, GOVS[gi][0]):
+                    continue
                 emit(app_brand_gov(a, b, gi))
     for t in areas.pages(globals()):
         emit(t)
