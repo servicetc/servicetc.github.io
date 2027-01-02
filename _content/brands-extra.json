@@ -1,80 +1,98 @@
 {
-  "frigidaire": {
-    "ar": "فريجيدير",
-    "latin": "Frigidaire",
-    "c1": "#1c4e8a",
-    "c2": "#0f2d50"
-  },
-  "gmc": {
-    "ar": "جي إم سي",
-    "latin": "GMC",
-    "c1": "#b3371a",
-    "c2": "#661f0f"
-  },
-  "mabe": {
-    "ar": "مابي",
-    "latin": "Mabe",
-    "c1": "#0f7a6b",
-    "c2": "#08463d"
-  },
-  "norge": {
-    "ar": "نورج",
-    "latin": "Norge",
-    "c1": "#5a5f66",
-    "c2": "#33373c"
-  },
-  "akai": {
-    "ar": "اكاي",
-    "latin": "Akai",
-    "c1": "#c2185b",
-    "c2": "#6d0d33"
-  },
-  "iceberg": {
-    "ar": "ايس بيرج",
-    "latin": "Iceberg",
-    "c1": "#0277bd",
-    "c2": "#01446b"
-  },
-  "nikai": {
-    "ar": "نيكاي",
-    "latin": "Nikai",
-    "c1": "#455a64",
-    "c2": "#263238"
-  },
-  "jack": {
-    "ar": "جاك",
-    "latin": "Jack",
-    "c1": "#2e7d32",
-    "c2": "#1b4a1e"
-  },
-  "national": {
-    "ar": "ناشونال",
-    "latin": "National",
-    "c1": "#8d6e63",
-    "c2": "#513f38"
-  },
-  "iberna": {
-    "ar": "ابيرنا",
-    "latin": "Iberna",
-    "c1": "#00695c",
-    "c2": "#003d34"
-  },
-  "purity": {
-    "ar": "بيورتي",
-    "latin": "Purity",
-    "c1": "#0097a7",
-    "c2": "#00565f"
-  },
-  "tcl": {
-    "ar": "تي سي إل",
-    "latin": "TCL",
-    "c1": "#b71c1c",
-    "c2": "#5c0e0e"
-  },
-  "indesit": {
-    "ar": "إندست",
-    "latin": "Indesit",
-    "c1": "#1565c0",
-    "c2": "#0b3a6b"
-  }
+"frigidaire": {
+"ar": "فريجيدير",
+"latin": "Frigidaire",
+"c1": "#1c4e8a",
+"c2": "#0f2d50"
+},
+"gmc": {
+"ar": "جي إم سي",
+"latin": "GMC",
+"c1": "#b3371a",
+"c2": "#661f0f"
+},
+"mabe": {
+"ar": "مابي",
+"latin": "Mabe",
+"c1": "#0f7a6b",
+"c2": "#08463d"
+},
+"norge": {
+"ar": "نورج",
+"latin": "Norge",
+"c1": "#5a5f66",
+"c2": "#33373c"
+},
+"akai": {
+"ar": "اكاي",
+"latin": "Akai",
+"c1": "#c2185b",
+"c2": "#6d0d33"
+},
+"iceberg": {
+"ar": "ايس بيرج",
+"latin": "Iceberg",
+"c1": "#0277bd",
+"c2": "#01446b"
+},
+"nikai": {
+"ar": "نيكاي",
+"latin": "Nikai",
+"c1": "#455a64",
+"c2": "#263238"
+},
+"jack": {
+"ar": "جاك",
+"latin": "Jack",
+"c1": "#2e7d32",
+"c2": "#1b4a1e"
+},
+"national": {
+"ar": "ناشونال",
+"latin": "National",
+"c1": "#8d6e63",
+"c2": "#513f38"
+},
+"iberna": {
+"ar": "ابيرنا",
+"latin": "Iberna",
+"c1": "#00695c",
+"c2": "#003d34"
+},
+"purity": {
+"ar": "بيورتي",
+"latin": "Purity",
+"c1": "#0097a7",
+"c2": "#00565f"
+},
+"tcl": {
+"ar": "تي سي إل",
+"latin": "TCL",
+"c1": "#b71c1c",
+"c2": "#5c0e0e"
+},
+"indesit": {
+"ar": "إندست",
+"latin": "Indesit",
+"c1": "#1565c0",
+"c2": "#0b3a6b"
+},
+"lagermania": {
+"ar": "لاجيرمانيا",
+"latin": "Lagermania",
+"c1": "#8a2f2f",
+"c2": "#4a1616"
+},
+"royal-gas": {
+"ar": "رويال جاز",
+"latin": "Royal Gas",
+"c1": "#1f5f6b",
+"c2": "#0d3138"
+},
+"hans": {
+"ar": "هانز",
+"latin": "Hans",
+"c1": "#4a4a8a",
+"c2": "#26264a"
+}
 }
