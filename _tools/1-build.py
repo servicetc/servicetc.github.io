@@ -118,7 +118,7 @@ GMAP = {g[0]: g for g in GOVS}
 
 FR = S("toshiba kiriazi fresh unionair alaska electrostar whitepoint beko lg samsung bosch hitachi siemens ariston ideal zanussi hoover midea sharp westinghouse goldi aeg kelvinator whirlpool whitewhale hisense general-electric universal tornado smeg candy haier panasonic electrolux dihai")
 WM = S("toshiba kiriazi fresh unionair alaska electrostar whitepoint beko lg samsung bosch hitachi siemens ariston ideal zanussi hoover midea sharp westinghouse aeg whirlpool whitewhale hisense general-electric universal tornado smeg candy haier panasonic electrolux dihai")
-CK = S("kiriazi fresh unionair alaska whitepoint beko bosch siemens smeg ariston ideal zanussi midea goldi aeg whirlpool whitewhale universal tornado power grand bergen koldair simfer glemgas alba franke bompani technogas magicchef mrchef icook lofra teka general-electric westinghouse lagermania royal-gas hans")
+CK = S("kiriazi fresh unionair alaska whitepoint beko bosch siemens smeg ariston ideal zanussi midea goldi aeg whirlpool whitewhale universal tornado power grand bergen koldair simfer glemgas alba franke bompani technogas magicchef mrchef icook lofra teka general-electric westinghouse lagermania royal-gas hans elba")
 
 # slug, hub name, singular, icon, brands, hero text, faults [(title, text)]
 APPS = [
@@ -153,7 +153,7 @@ OV = S("bosch siemens ariston zanussi beko aeg smeg teka franke bompani simfer g
 MW = S("lg samsung sharp toshiba midea bosch siemens beko fresh unionair kiriazi tornado zanussi hitachi whirlpool aeg smeg teka hisense ariston electrostar whitepoint magicchef general-electric")
 NOGOV = {"ac", "ovens", "microwaves"}
 # brands whose appliance pages exist only where a written piece does (no empty templates)
-CONTENT_GATED = {"lagermania", "royal-gas", "hans"}
+CONTENT_GATED = {"lagermania", "royal-gas", "hans", "elba"}
 APPS += [
  ("ac", "تكييفات", "التكييف", "❄️", AC,
   "فحص وصيانة وإصلاح التكييفات داخل المنزل، مع تحديد العطل قبل أي تغيير.",
